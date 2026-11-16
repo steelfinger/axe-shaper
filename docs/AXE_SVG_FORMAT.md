@@ -396,9 +396,10 @@ guard at a time.
   (any value). Every other document keeps the version it needed before.
 
 Reading 10 is safe to deploy before iOS ships; *choosing* a knob or pickguard
-finish is not, so the web controls stay behind `VITE_SCHEMA_10_AUTHORING`
-until an iPad release that reads 10 is live. The 3D handoff holds the three
-fields out until `viewer3d.version` pins a viewer that reads 10.
+finish is not, so the web controls are behind `VITE_SCHEMA_10_AUTHORING`,
+which the release lane turned on at `v1.5.1`, once iPad 1.5.1, which reads 10,
+was live. The 3D handoff holds the three fields out whenever `viewer3d.version`
+pins a viewer that does not read 10 (the pin has read 10 since v0.1.31).
 
 ## Version 8: output jacks
 

@@ -108,25 +108,24 @@ project (`*.schema9.spec.ts`), which `playwright.config.ts` builds itself. That
 build also sets `VITE_SHARING=1`, as staging does, and the `sharing` project
 (`*.sharing.spec.ts`) runs against it too - one extra build, not one per flag.
 
-## Schema 10 authoring is on in staging only
+## Schema 10 authoring is on from v1.5.1
 
 Schema 10 adds knob types and finishes and a pickguard finish
-(`docs/AXE_SVG_FORMAT.md`, "Version 10"). This build reads, draws and re-saves
-them. Choosing one is behind `SCHEMA_10_AUTHORING_ENABLED`
-(`VITE_SCHEMA_10_AUTHORING=1`). The **staging** lane sets it (from 14 November
-2026); the release lane does not, and must not until iPad 1.5.1, the first App
-Store build that reads 10, is live - that is the coordinated web `v1.5.1`
-release. iPad 1.5.0 was tagged but is not being released. Staging sharing still
-admits 9, so Create link there refuses a design that uses a schema 10 choice.
+(`docs/AXE_SVG_FORMAT.md`, "Version 10"). Every build reads, draws and
+re-saves them. Choosing one is behind `SCHEMA_10_AUTHORING_ENABLED`
+(`VITE_SCHEMA_10_AUTHORING=1`). The **staging** lane has set it since 14
+November 2026 and the **release** lane since the coordinated web `v1.5.1`
+(16 November 2026), tagged once iPad 1.5.1, the first App Store build that
+reads 10, was live. iPad 1.5.0 was tagged but never released. Local builds,
+`verify` and PR previews leave it off; `e2e/editor.spec.ts` pins that.
+
 The reader went first this time: the reader-only hotfix `v1.3.2-web.4` (viewer
 v0.1.31) went live on 14 November 2026, before any iPad build reading 10 was
-submitted.
-`project-upload-v4` is defined and fingerprinted as `NEXT_UPLOAD_POLICY_REVISION`
-but is not the admitting revision yet. The pinned viewer v0.1.31 reads it and
-schema 10, so what still holds it back is the iPad: admitting 10 needs a live
-iPad build that edits 10 (iPad 1.5.0), which is a coordinated `v1.5.0`
-release, not a hotfix. The handoff would hold the three fields out if
-`PINNED_VIEWER_READ_SCHEMA` were below 10. The flag-on Playwright build sets
+submitted. `v1.5.1` then made `project-upload-v4` the admitting
+`UPLOAD_POLICY_REVISION` and raised sharing admission to 10 (`v3` and `v2`
+stay as historical readers for envelopes stored under them). The release
+manifest records the lane's flag as `schema10Authoring`; a `v1.5.1-web.N`
+hotfix must keep it on and admission at 10. The flag-on Playwright build sets
 the flag, and `*.schema10.spec.ts` runs in the `schema9-authoring` project.
 
 The ten bundled blueprints' jacks (and the Jaguar's pot swap, the V's round

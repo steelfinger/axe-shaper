@@ -13,17 +13,14 @@ import { NeckJointContractError, validateNeckJointContract } from '../utils/neck
 import { canonicalizeJson, CanonicalJsonError, SHARING_JSON_LIMITS } from './canonicalJson';
 import type { CanonicalJsonText } from './canonicalJson';
 
-/** Change the revision when changing accepted vocabulary or resource bounds. */
-export const UPLOAD_POLICY_REVISION = 'project-upload-v3';
 /**
- * Schema 10's knob types and finishes and pickguard finish. Defined and
- * fingerprinted ahead of use, and read already, but not yet what the server
- * admits under: an envelope names its revision, and the viewer pinned in
- * `viewer3d.version` refuses one it has no reader for. It becomes
- * `UPLOAD_POLICY_REVISION` in the release that pins a viewer reading it and
- * raises admission to 10 (docs/AXE_SVG_FORMAT.md, "Version 10").
+ * Change the revision when changing accepted vocabulary or resource bounds.
+ * v4 adds schema 10's knob types and finishes and pickguard finish; it became
+ * the admitting revision in the coordinated v1.5.1 release, once iPad 1.5.1,
+ * which edits 10, was live and the pinned viewer read it. v3 and v2 stay as
+ * historical readers for envelopes already stored under them.
  */
-export const NEXT_UPLOAD_POLICY_REVISION = 'project-upload-v4';
+export const UPLOAD_POLICY_REVISION = 'project-upload-v4';
 export const PROJECT_UPLOAD_LIMITS = {
   maxProjectBytes: 384 * 1024,
   maxAnchors: 2048,
@@ -275,8 +272,8 @@ const makeProjectRule = (level: PolicyLevel) => object({
 
 const PROJECT_RULES: Readonly<Record<string, Rule>> = Object.freeze({
   'project-upload-v2': makeProjectRule('v2'),
-  [UPLOAD_POLICY_REVISION]: makeProjectRule('v3'),
-  [NEXT_UPLOAD_POLICY_REVISION]: makeProjectRule('v4'),
+  'project-upload-v3': makeProjectRule('v3'),
+  [UPLOAD_POLICY_REVISION]: makeProjectRule('v4'),
 });
 
 const policyDefinition = (rule: Rule): unknown => JSON.parse(canonicalizeJson({
@@ -290,8 +287,6 @@ const policyDefinition = (rule: Rule): unknown => JSON.parse(canonicalizeJson({
 
 /** Data-only definition used by the revision fingerprint; custom semantics still need review. */
 export const PROJECT_UPLOAD_POLICY_DEFINITION = policyDefinition(PROJECT_RULES[UPLOAD_POLICY_REVISION]);
-/** The same for `NEXT_UPLOAD_POLICY_REVISION`, exported and fingerprinted before it is active. */
-export const NEXT_PROJECT_UPLOAD_POLICY_DEFINITION = policyDefinition(PROJECT_RULES[NEXT_UPLOAD_POLICY_REVISION]);
 
 /** Retain old validator implementations here when introducing a deployed revision. */
 export type ProjectRevisionValidator = (input: unknown, maxReadableProjectSchema: number) => ProjectAdmissionResult;

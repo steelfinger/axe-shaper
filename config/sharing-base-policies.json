@@ -9,5 +9,17 @@
     "webReadSchema": 9,
     "viewerReadSchema": 9,
     "schema9Authoring": true
+  },
+  "v1.5.1": {
+    "releaseTag": "v1.5.1",
+    "baseCoordinatedTag": "v1.5.1",
+    "confirmedIpadVersion": "1.5.1",
+    "confirmedIpadEditableSchema": 10,
+    "maxAcceptedProjectSchema": 10,
+    "serverReadSchema": 10,
+    "webReadSchema": 10,
+    "viewerReadSchema": 10,
+    "schema9Authoring": true,
+    "schema10Authoring": true
   }
 }

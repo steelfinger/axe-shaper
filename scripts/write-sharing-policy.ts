@@ -9,10 +9,9 @@ const server = await createServer({ root, configFile: false, logLevel: 'error', 
   server: { middlewareMode: true, hmr: false } });
 try {
   const policy = await server.ssrLoadModule('/src/sharing/projectAdmission.ts');
-  // The active revision and the next one, which is fingerprinted before use.
+  // The active revision. Export a next one here too while it is fingerprinted ahead of use.
   for (const [revision, definition] of [
     [policy.UPLOAD_POLICY_REVISION, policy.PROJECT_UPLOAD_POLICY_DEFINITION],
-    [policy.NEXT_UPLOAD_POLICY_REVISION, policy.NEXT_PROJECT_UPLOAD_POLICY_DEFINITION],
   ]) {
     const path = resolve(root, 'tests/fixtures/sharing', `${revision}-definition.json`);
     const contents = `${JSON.stringify(definition, null, 2)}\n`;

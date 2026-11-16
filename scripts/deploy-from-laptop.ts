@@ -9,6 +9,7 @@ const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encodi
 if (git('status', '--porcelain')) throw new Error('Commit or stash changes before a production deploy.');
 if (!git('tag', '--points-at', 'HEAD').split('\n').includes(release.releaseTag)) throw new Error(`Check out reviewed tag ${release.releaseTag} before deploying production.`);
 const env = { ...process.env, VITE_SCHEMA_9_AUTHORING: release.schema9Authoring ? '1' : '0',
+  VITE_SCHEMA_10_AUTHORING: release.schema10Authoring ? '1' : '0',
   VITE_SHARING: release.productionSharingEnabled ? '1' : '0' };
 // A static build carries no App Check settings. Blank values here outrank the
 // staging ones a local .env.local would otherwise compile into production.

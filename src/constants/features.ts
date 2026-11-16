@@ -19,13 +19,14 @@ export const SCHEMA_9_AUTHORING_ENABLED = import.meta.env.VITE_SCHEMA_9_AUTHORIN
 /**
  * `SCHEMA_10_AUTHORING_ENABLED` gates *introducing* schema 10: choosing a knob
  * type or finish, or a pickguard finish. A save that uses either stamps 10,
- * which no released iPad build edits yet. Reading, drawing and re-saving a
- * file that already carries them is never gated, and the controls show for a
- * document that already uses them.
+ * which iPad builds before 1.5.1 open read-only. Reading, drawing and
+ * re-saving a file that already carries them is never gated, and the controls
+ * show for a document that already uses them.
  *
- * On in staging only. The release lane leaves it off until an iPad release
- * that reads 10 is live. The Playwright flag-on build turns it on. Enable it locally
- * with `VITE_SCHEMA_10_AUTHORING=1`.
+ * The staging and release workflows build with it on - the release lane from
+ * `v1.5.1`, once iPad 1.5.1, which reads schema 10, was live. Local builds,
+ * `verify` and PR previews leave it off; enable it with
+ * `VITE_SCHEMA_10_AUTHORING=1`.
  */
 export const SCHEMA_10_AUTHORING_ENABLED = import.meta.env.VITE_SCHEMA_10_AUTHORING === '1';
 

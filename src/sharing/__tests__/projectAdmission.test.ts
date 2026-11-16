@@ -5,7 +5,7 @@ import returnedV8Svg from '../../../tests/fixtures/ios-written-v5/web_roundtrip_
 import nativeV8Svg from '../../../tests/fixtures/ios-written-v5/output_jacks.axe.svg?raw';
 import schema8 from '../../../tests/fixtures/sharing/schema8-known-jacks.json';
 import { PROJECT_UPLOAD_LIMITS, UPLOAD_POLICY_REVISION, validateProjectUpload, PROJECT_UPLOAD_POLICY_DEFINITION,
-  PROJECT_REVISION_READERS, NEXT_UPLOAD_POLICY_REVISION, NEXT_PROJECT_UPLOAD_POLICY_DEFINITION } from '../projectAdmission';
+  PROJECT_REVISION_READERS } from '../projectAdmission';
 import { PROJECT_SCHEMA_VERSION, requiredSchemaVersion } from '../../constants/schema';
 import policyFingerprints from '../../../tests/fixtures/sharing/policy-fingerprints.json';
 import { parseSharingJson, projectDigest } from '../canonicalJson';
@@ -44,9 +44,6 @@ describe('strict project upload admission', () => {
     const fingerprints: Record<string, string> = policyFingerprints;
     expect(definitionFor(UPLOAD_POLICY_REVISION), 'Keep the independently consumed definition equal to the compiled rules')
       .toEqual(PROJECT_UPLOAD_POLICY_DEFINITION);
-    expect(definitionFor(NEXT_UPLOAD_POLICY_REVISION), 'Export the next revision before it is active')
-      .toEqual(NEXT_PROJECT_UPLOAD_POLICY_DEFINITION);
-    expect(await projectDigest(NEXT_PROJECT_UPLOAD_POLICY_DEFINITION)).toBe(fingerprints[NEXT_UPLOAD_POLICY_REVISION]);
     expect(Object.keys(PROJECT_REVISION_READERS).sort(), 'Keep a reader for every fingerprinted revision')
       .toEqual(Object.keys(fingerprints).sort());
     expect(Object.hasOwn(fingerprints, UPLOAD_POLICY_REVISION), 'New policies need a fingerprint and retained historical readers').toBe(true);
@@ -139,15 +136,15 @@ describe('strict project upload admission', () => {
     project.pickguards = [{ id: 'guard', contour: project.contour, colorHex: '#d4af37', finish: 'gold' }];
     project.schemaVersion = requiredSchemaVersion(project);
     expect(project.schemaVersion).toBe(10);
-    const v4 = { revision: NEXT_UPLOAD_POLICY_REVISION, maxAcceptedProjectSchema: 10 };
+    const v4 = { revision: UPLOAD_POLICY_REVISION, maxAcceptedProjectSchema: 10 };
     expect(validateProjectUpload(project, v4)).toMatchObject({ ok: true });
-    expect(PROJECT_REVISION_READERS[NEXT_UPLOAD_POLICY_REVISION](project, 10).ok).toBe(true);
+    expect(PROJECT_REVISION_READERS[UPLOAD_POLICY_REVISION](project, 10).ok).toBe(true);
     expect(validateProjectUpload(project, { ...v4, maxAcceptedProjectSchema: 9 })).toMatchObject({ ok: false, code: 'unsupported-schema' });
     // v3 is frozen at 9 and knows neither field, whatever the ceiling.
-    expect(validateProjectUpload(project, { revision: UPLOAD_POLICY_REVISION, maxAcceptedProjectSchema: 10 }).ok).toBe(false);
+    expect(validateProjectUpload(project, { revision: 'project-upload-v3', maxAcceptedProjectSchema: 10 }).ok).toBe(false);
     const at9 = structuredClone(project);
     at9.schemaVersion = 9;
-    expect(validateProjectUpload(at9, { revision: UPLOAD_POLICY_REVISION, maxAcceptedProjectSchema: 9 }))
+    expect(validateProjectUpload(at9, { revision: 'project-upload-v3', maxAcceptedProjectSchema: 9 }))
       .toMatchObject({ ok: false, code: 'unknown-vocabulary' });
     // Sharing is a closed vocabulary even where the format is open.
     const unknown = structuredClone(project);

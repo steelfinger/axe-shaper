@@ -281,9 +281,10 @@ test.describe('share links behind the staging-only flag', () => {
 });
 
 test.describe('schema 10 authoring behind the release gate', () => {
-  // SCHEMA_10_AUTHORING_ENABLED is off in this build and in every lane until
-  // an iPad release reads 10. Choosing a knob or pickguard finish is hidden,
-  // but a file that already carries them opens, shows them and re-saves them.
+  // SCHEMA_10_AUTHORING_ENABLED is off in this build (local, verify and PR
+  // previews; staging and release turn it on). Choosing a knob or pickguard
+  // finish is hidden, but a file that already carries them opens, shows them
+  // and re-saves them.
   const source = readFileSync('tests/fixtures/ios-written-v5/controls.axe.svg', 'utf8');
   const base = JSON.parse(Buffer.from(/<project:data>(.*?)<\/project:data>/s.exec(source)![1], 'base64').toString());
   const withPayload = (data: unknown) => source.replace(/<project:data>.*?<\/project:data>/s,

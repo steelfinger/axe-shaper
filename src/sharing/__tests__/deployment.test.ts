@@ -8,10 +8,24 @@ describe('recorded sharing release', () => {
   });
   it('compares hotfix compatibility against an independent recorded baseline', () => {
     expect(validateRecordedSharingRelease(SHARING_RELEASE)).toEqual([]);
-    expect(validateRecordedSharingRelease({ ...SHARING_RELEASE, maxAcceptedProjectSchema: 10,
-      confirmedIpadEditableSchema: 10, serverReadSchema: 10, webReadSchema: 10, viewerReadSchema: 10 }))
+    // v1.3.2 hotfixes may not raise admission to 10 or turn schema 10 authoring on.
+    const v132Hotfix = { ...SHARING_RELEASE, releaseTag: 'v1.3.2-web.5', baseCoordinatedTag: 'v1.3.2',
+      confirmedIpadVersion: '1.3.2', confirmedIpadEditableSchema: 9, maxAcceptedProjectSchema: 9, schema10Authoring: false };
+    expect(validateRecordedSharingRelease(v132Hotfix)).toEqual([]);
+    expect(validateRecordedSharingRelease({ ...v132Hotfix, maxAcceptedProjectSchema: 10, confirmedIpadEditableSchema: 10 }))
       .toContain('hotfix-changes-compatibility');
-    expect(validateRecordedSharingRelease({ ...SHARING_RELEASE, schema9Authoring: false }))
+    expect(validateRecordedSharingRelease({ ...v132Hotfix, schema10Authoring: true }))
       .toContain('hotfix-changes-compatibility');
+    // And a v1.5.1 hotfix keeps what v1.5.1 admits and authors.
+    const v151Hotfix = { ...SHARING_RELEASE, releaseTag: 'v1.5.1-web.1' };
+    expect(validateRecordedSharingRelease(v151Hotfix)).toEqual([]);
+    expect(validateRecordedSharingRelease({ ...v151Hotfix, schema10Authoring: false }))
+      .toContain('hotfix-changes-compatibility');
+    expect(validateRecordedSharingRelease({ ...v151Hotfix, schema9Authoring: false }))
+      .toContain('hotfix-changes-compatibility');
+  });
+  it('admits everything schema 10 authoring can write', () => {
+    expect(validateRecordedSharingRelease({ ...SHARING_RELEASE, releaseTag: 'v1.5.1', maxAcceptedProjectSchema: 9 }))
+      .toContain('authoring-exceeds-admission');
   });
 });
