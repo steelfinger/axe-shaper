@@ -68,8 +68,8 @@ export function clientAddress(forwardedFor: string | undefined): string | null {
 /** The service answers every storage failure with a fixed `unavailable`; the cause goes to private logs only. */
 function loggedStore(store: SnapshotStore): SnapshotStore {
   return {
-    async transaction(action) {
-      try { return await store.transaction(action); } catch (error) {
+    async transaction(action, options) {
+      try { return await store.transaction(action, options); } catch (error) {
         if (!(error instanceof SharingContractError)) logger.error('sharing store transaction failed', error);
         throw error;
       }
