@@ -7,7 +7,7 @@
 // itself into a path here; this repository pins a viewer release and owns the
 // single deploy. Never add a build or runtime import across the two repos.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -42,6 +42,29 @@ try {
   execFileSync('tar', ['-xzf', join(staging, asset), '-C', target], { stdio: 'inherit' });
 } finally {
   rmSync(staging, { recursive: true, force: true });
+}
+
+// The viewer's source is private, and a source map carries all of it
+// (`sourcesContent`). Releases up to v0.1.31 were built with `sourcemap:
+// true`, so their tarballs ship one beside every chunk - published here they
+// would serve the whole TypeScript tree at /viewer3d/assets/*.js.map. Strip
+// them, and the comments that point at them (which would otherwise resolve to
+// the SPA shell, status 200), whatever the pinned release contains.
+let strippedMaps = 0;
+for (const entry of readdirSync(target, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile()) continue;
+  const path = join(entry.parentPath, entry.name);
+  if (entry.name.endsWith('.map')) {
+    rmSync(path);
+    strippedMaps += 1;
+  } else if (/\.(?:js|mjs|css)$/.test(entry.name)) {
+    const text = readFileSync(path, 'utf8');
+    const cleaned = text.replace(/\n?(?:\/\/# sourceMappingURL=\S+|\/\*# sourceMappingURL=\S+ \*\/)\s*$/, '\n');
+    if (cleaned !== text) writeFileSync(path, cleaned);
+  }
+}
+if (strippedMaps > 0) {
+  console.log(`Stripped ${strippedMaps} source map(s) from viewer3d ${version}; they embed private source.`);
 }
 
 // A missing entry point would deploy a silently empty /viewer3d.
