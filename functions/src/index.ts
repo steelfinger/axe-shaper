@@ -16,6 +16,8 @@ import type { ProjectDigest } from '../../src/sharing/sharingContract';
 import { createSnapshotService } from '../../src/sharing/snapshotService';
 import type { SnapshotStore } from '../../src/sharing/snapshotService';
 import { assertSharingDeployment } from '../../src/sharing/deployment';
+import { bridgeBodyRefusal } from '../../src/sharing/hostingBridge';
+import type { SharingErrorCode } from '../../src/sharing/sharingContract';
 import { createFirestoreSnapshotStore } from './firestoreSnapshotStore';
 
 /**
@@ -108,6 +110,11 @@ function sharingRuntime() {
   return runtime;
 }
 
+function jsonError(code: SharingErrorCode): Response {
+  return new Response(JSON.stringify({ error: { code } }), { status: new SharingContractError(code).status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
 function htmlResponse(page: LandingPage): Response {
   return new Response(page.html, { status: page.status, headers: page.headers });
 }
@@ -121,7 +128,11 @@ async function sharePage(req: FunctionsRequest, clientKey: string): Promise<Resp
   const match = /^\/share\/([^/]+)(\/3d)?\/?$/.exec(req.path);
   if (!match) return null;
   const origin = PUBLIC_ORIGIN.value();
-  if (req.method !== 'GET') return new Response(null, { status: 405, headers: { Allow: 'GET' } });
+  // HEAD is GET without the body (Express drops it on send); link checkers
+  // and unfurlers probe with it, and a 405 read as a broken link.
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+  }
   if (!allowIngress('read', clientKey)) return htmlResponse(renderShareErrorPage('quota-exceeded', origin));
   if (!isShareId(match[1])) return htmlResponse(renderShareErrorPage('invalid-id', origin));
   try {
@@ -144,8 +155,10 @@ function toFetchRequest(req: FunctionsRequest, signal: AbortSignal): Request {
     else if (Array.isArray(value)) for (const item of value) headers.append(name, item);
   }
   const raw = req.rawBody as Buffer | undefined;
-  // The adapter contract: an absent or zero-byte body is null, never an empty stream.
-  const body = raw && raw.byteLength > 0 ? new Uint8Array(raw) : null;
+  // The adapter contract: an absent or zero-byte body is null, never an empty
+  // stream. A view of the framework's buffer, not a copy; the caller has
+  // already refused anything over the creation limit (`bridgeBodyRefusal`).
+  const body = raw && raw.byteLength > 0 ? new Uint8Array(raw.buffer as ArrayBuffer, raw.byteOffset, raw.byteLength) : null;
   if (body) headers.set('content-length', String(body.byteLength));
   return new Request(new URL(req.originalUrl, `https://${req.hostname}`), { method: req.method, headers, body, signal });
 }
@@ -169,8 +182,10 @@ export const sharingApi = onRequest({
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
   } else {
     const clientKey = `sha256:${createHmac('sha256', CLIENT_KEY_SECRET.value()).update(address).digest('hex')}` as ProjectDigest;
+    const bodyRefusal = bridgeBodyRefusal(req.method, (req.rawBody as Buffer | undefined)?.byteLength ?? 0);
     try {
-      response = await sharePage(req, clientKey) ?? await sharingRuntime().handler(toFetchRequest(req, abort.signal), { clientKey });
+      response = bodyRefusal ? jsonError(bodyRefusal)
+        : await sharePage(req, clientKey) ?? await sharingRuntime().handler(toFetchRequest(req, abort.signal), { clientKey });
     } catch (error) {
       logger.error('sharing handler failed', error);
       response = new Response(JSON.stringify({ error: { code: 'unavailable' } }), { status: 503,
