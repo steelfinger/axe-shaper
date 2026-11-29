@@ -21,8 +21,19 @@ export interface IngressLimiter {
 
 export const INGRESS_WINDOW_MS = 60_000;
 
-export function createIngressLimiter(options: { maxKeys?: number; now?: () => number } = {}): IngressLimiter {
+export function createIngressLimiter(options: {
+  maxKeys?: number;
+  /**
+   * What a full map does with a key it has not seen this window: `refuse` it
+   * (the default), or `admit` it without counting. `admit` suits keys a caller
+   * cannot mint (connecting peers), where refusing for capacity would turn
+   * away everyone behind a new Hosting proxy.
+   */
+  whenFull?: 'refuse' | 'admit';
+  now?: () => number;
+} = {}): IngressLimiter {
   const maxKeys = options.maxKeys ?? 10_000;
+  const admitWhenFull = options.whenFull === 'admit';
   const now = options.now ?? Date.now;
   const entries = new Map<string, { windowStart: number; count: number }>();
   let sweptWindow = -1;
@@ -37,11 +48,40 @@ export function createIngressLimiter(options: { maxKeys?: number; now?: () => nu
           sweptWindow = windowStart;
           for (const [staleKey, stale] of entries) if (stale.windowStart !== windowStart) entries.delete(staleKey);
         }
-        if (entries.size >= maxKeys) return false;
+        if (entries.size >= maxKeys) return admitWhenFull;
       }
       entries.set(key, { windowStart, count: 1 });
       return limitPerMinute >= 1;
     },
     get size() { return entries.size; },
+  };
+}
+
+/**
+ * The sharing bridge's two ceilings, checked in order: the client's own
+ * per-kind limit first, and only a request that passes it counts against its
+ * connecting peer. Counting the peer first let one client behind a Hosting
+ * proxy spend that proxy's shared budget with requests its own limit was
+ * already refusing, and so get everyone behind the proxy refused too.
+ *
+ * Clients and peers keep separate maps. A client key can be minted (a direct
+ * caller picks its forwarded client address), so the client map refuses keys
+ * it has not seen once full; it is sized so filling it takes dozens of real
+ * addresses, each held to the peer limit. A peer cannot be minted, so the
+ * peer map is never the reason a request is refused for capacity.
+ */
+export function createSharingIngress<Kind extends string>(options: {
+  perClientPerMinute: Record<Kind, number>;
+  perPeerPerMinute: number;
+  clientKeys?: number;
+  now?: () => number;
+}) {
+  const clients = createIngressLimiter({ maxKeys: options.clientKeys ?? 50_000, now: options.now });
+  const peers = createIngressLimiter({ maxKeys: 10_000, whenFull: 'admit', now: options.now });
+  return {
+    allow(kind: Kind, clientKey: string, peerKey?: string): boolean {
+      if (!clients.allow(`${kind}:${clientKey}`, options.perClientPerMinute[kind])) return false;
+      return peerKey === undefined || peers.allow(peerKey, options.perPeerPerMinute);
+    },
   };
 }

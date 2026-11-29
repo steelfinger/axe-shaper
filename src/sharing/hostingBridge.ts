@@ -50,3 +50,15 @@ export function peerAddress(forwardedFor: string | undefined): string | null {
   const hops = forwardedHops(forwardedFor);
   return hops.length >= 2 ? hops[hops.length - 1] : null;
 }
+
+/**
+ * Methods a share page answers. HEAD is GET without the body (Express drops
+ * it on send); link checkers and unfurlers probe with it, and a 405 read as
+ * a broken link.
+ */
+export const SHARE_PAGE_METHODS: readonly string[] = Object.freeze(['GET', 'HEAD']);
+
+/** `/share/:id` and `/share/:id/3d` answer with HTML pages, errors included; everything else is the JSON API. */
+export function isSharePagePath(path: string): boolean {
+  return path.startsWith('/share/');
+}

@@ -1,3 +1,4 @@
+import { SharingContractError } from './sharingContract';
 import type { SharedProjectEnvelope, SharingErrorCode } from './sharingContract';
 import { minimumIpadVersion } from './deployment';
 
@@ -135,7 +136,7 @@ const ERRORS: Partial<Record<SharingErrorCode, { status: number; heading: string
 
 /** A share that cannot be shown. Busy or failing storage is "try again", never "not found". */
 export function renderShareErrorPage(code: SharingErrorCode, origin: string): LandingPage {
-  const known = ERRORS[code] ?? { status: code === 'quota-exceeded' ? 429 : 503, heading: 'This design cannot be shown right now',
+  const known = ERRORS[code] ?? { status: new SharingContractError(code).status, heading: 'This design cannot be shown right now',
     text: 'Try again in a moment.', cache: 'no-store' };
   const body = `<h1>${escapeHtml(known.heading)}</h1>
 <p class="meta">${escapeHtml(known.text)}</p>

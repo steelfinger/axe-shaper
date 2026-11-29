@@ -16,15 +16,15 @@ import type { ProjectDigest } from '../../src/sharing/sharingContract';
 import { createSnapshotService } from '../../src/sharing/snapshotService';
 import type { SnapshotStore } from '../../src/sharing/snapshotService';
 import { assertSharingDeployment } from '../../src/sharing/deployment';
-import { bridgeBodyRefusal, clientAddress, peerAddress } from '../../src/sharing/hostingBridge';
-import { createIngressLimiter } from '../../src/sharing/ingressLimiter';
+import { bridgeBodyRefusal, clientAddress, isSharePagePath, peerAddress, SHARE_PAGE_METHODS } from '../../src/sharing/hostingBridge';
+import { createSharingIngress } from '../../src/sharing/ingressLimiter';
 import type { SharingErrorCode } from '../../src/sharing/sharingContract';
 import { createFirestoreSnapshotStore } from './firestoreSnapshotStore';
 
 /**
- * The sharing API behind Hosting's `/api/**` rewrite (firebase.staging.json).
- * This is the staging slice: the production project has no such rewrite and
- * this codebase is never deployed there yet.
+ * The sharing API behind Hosting's `/api/**` and `/share/**` rewrites:
+ * staging through firebase.staging.json, production (since v1.3.2-web.1)
+ * through firebase.sharing-production.json.
  */
 const RELEASE_TAG = defineString('SHARING_RELEASE_TAG');
 const MAX_SCHEMA = defineInt('SHARING_MAX_ACCEPTED_SCHEMA');
@@ -34,9 +34,12 @@ const CLIENT_KEY_SECRET = defineSecret('SHARING_CLIENT_KEY_SECRET');
  * Hosting sites allowed to front this API. Hosting sets X-Forwarded-Host to the
  * site domain; the direct cloudfunctions.net / run.app URLs do not, so this
  * refuses casual direct calls. It is not authentication: a direct caller can
- * forge both headers and pick its own quota key. What it cannot forge is the
- * last forwarded hop, its own address, so `PEER_PER_MINUTE` bounds it however
- * many keys it invents. Creation also needs a single-use App Check token, so
+ * forge both headers and pick its own quota key. It should not be able to
+ * forge the last forwarded hop, its own address, so `PEER_PER_MINUTE` bounds
+ * it however many keys it invents. That is inferred from the Hosting path
+ * (the 2026-10-12 staging check saw Google's front end append the Hosting
+ * proxy); it still needs checking with a direct run.app call, and if it does
+ * not hold, the peer ceiling bounds nothing. Creation also needs a single-use App Check token, so
  * forged keys still cost one attestation each; the global daily cap bounds
  * the rest.
  */
@@ -57,10 +60,7 @@ const INGRESS_PER_MINUTE: Record<SharingRequestKind, number> = { create: 6, stat
  * proxy ever meets it: a refusal here is a 429 for everyone behind that proxy.
  */
 const PEER_PER_MINUTE = 1_200;
-const ingress = createIngressLimiter();
-function allowIngress(kind: SharingRequestKind, clientKey: string): boolean {
-  return ingress.allow(`${kind}:${clientKey}`, INGRESS_PER_MINUTE[kind]);
-}
+const ingress = createSharingIngress({ perClientPerMinute: INGRESS_PER_MINUTE, perPeerPerMinute: PEER_PER_MINUTE });
 
 /** The service answers every storage failure with a fixed `unavailable`; the cause goes to private logs only. */
 function loggedStore(store: SnapshotStore): SnapshotStore {
@@ -99,7 +99,7 @@ function sharingRuntime() {
       }
       return !result.alreadyConsumed;
     },
-    async allowRequest(kind, context) { return allowIngress(kind, context.clientKey); },
+    async allowRequest(kind, context) { return ingress.allow(kind, context.clientKey, context.peerKey); },
   });
   runtime = { service, handler };
   return runtime;
@@ -119,16 +119,14 @@ function htmlResponse(page: LandingPage): Response {
  * pinned viewer's complete-snapshot `?share=` route).
  * Null for anything else, which goes to the JSON API adapter.
  */
-async function sharePage(req: FunctionsRequest, clientKey: string): Promise<Response | null> {
+async function sharePage(req: FunctionsRequest, clientKey: string, peerKey: string): Promise<Response | null> {
   const match = /^\/share\/([^/]+)(\/3d)?\/?$/.exec(req.path);
   if (!match) return null;
   const origin = PUBLIC_ORIGIN.value();
-  // HEAD is GET without the body (Express drops it on send); link checkers
-  // and unfurlers probe with it, and a 405 read as a broken link.
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
+  if (!SHARE_PAGE_METHODS.includes(req.method)) {
+    return new Response(null, { status: 405, headers: { Allow: SHARE_PAGE_METHODS.join(', ') } });
   }
-  if (!allowIngress('read', clientKey)) return htmlResponse(renderShareErrorPage('quota-exceeded', origin));
+  if (!ingress.allow('read', clientKey, peerKey)) return htmlResponse(renderShareErrorPage('quota-exceeded', origin));
   if (!isShareId(match[1])) return htmlResponse(renderShareErrorPage('invalid-id', origin));
   try {
     const envelope = await sharingRuntime().service.read(match[1]);
@@ -151,8 +149,10 @@ function toFetchRequest(req: FunctionsRequest, signal: AbortSignal): Request {
   }
   const raw = req.rawBody as Buffer | undefined;
   // The adapter contract: an absent or zero-byte body is null, never an empty
-  // stream. A view of the framework's buffer, not a copy; the caller has
-  // already refused anything over the creation limit (`bridgeBodyRefusal`).
+  // stream. A view of the framework's buffer rather than a second copy here;
+  // Request still makes one copy of it while being built. The caller has
+  // already refused anything over the creation limit (`bridgeBodyRefusal`),
+  // so that copy is at most 512 KiB.
   const body = raw && raw.byteLength > 0 ? new Uint8Array(raw.buffer as ArrayBuffer, raw.byteOffset, raw.byteLength) : null;
   if (body) headers.set('content-length', String(body.byteLength));
   return new Request(new URL(req.originalUrl, `https://${req.hostname}`), { method: req.method, headers, body, signal });
@@ -163,7 +163,10 @@ export const sharingApi = onRequest({
   maxInstances: 2,
   concurrency: 20,
   timeoutSeconds: 20,
-  memory: '256MiB',
+  // The framework buffers each body (up to its 10 MiB parser limit) before
+  // this code can refuse it, so 20 concurrent maximum-size posts hold about
+  // 200 MiB on their own: 256 MiB left no headroom.
+  memory: '512MiB',
   invoker: 'public',
   secrets: [CLIENT_KEY_SECRET],
 }, async (req, res) => {
@@ -180,13 +183,13 @@ export const sharingApi = onRequest({
     const clientKey = `sha256:${createHmac('sha256', CLIENT_KEY_SECRET.value()).update(address).digest('hex')}` as ProjectDigest;
     const bodyRefusal = bridgeBodyRefusal(req.method, (req.rawBody as Buffer | undefined)?.byteLength ?? 0);
     try {
-      if (!ingress.allow(`peer:${peer}`, PEER_PER_MINUTE)) {
-        response = req.path.startsWith('/share/')
-          ? htmlResponse(renderShareErrorPage('quota-exceeded', PUBLIC_ORIGIN.value()))
-          : jsonError('quota-exceeded');
+      if (bodyRefusal) {
+        response = isSharePagePath(req.path)
+          ? htmlResponse(renderShareErrorPage(bodyRefusal, PUBLIC_ORIGIN.value()))
+          : jsonError(bodyRefusal);
       } else {
-        response = bodyRefusal ? jsonError(bodyRefusal)
-          : await sharePage(req, clientKey) ?? await sharingRuntime().handler(toFetchRequest(req, abort.signal), { clientKey });
+        response = await sharePage(req, clientKey, peer)
+          ?? await sharingRuntime().handler(toFetchRequest(req, abort.signal), { clientKey, peerKey: peer });
       }
     } catch (error) {
       logger.error('sharing handler failed', error);
