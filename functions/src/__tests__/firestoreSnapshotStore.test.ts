@@ -62,4 +62,17 @@ describe('Firestore snapshot store', () => {
     await expect(service().create(JSON.stringify({ ...requestFixture, ...generateShareCreationSecrets() }), client))
       .rejects.toMatchObject({ code: 'unavailable' });
   });
+  it('serves reads from a read-only transaction and refuses a write inside one', async () => {
+    const { id } = await service().create(source, client);
+    const store = createFirestoreSnapshotStore(db);
+    const read = await store.transaction(async tx => ({ controls: await tx.getControls(), share: await tx.getShare(id) }),
+      { readOnly: true });
+    expect(read.controls).toEqual({ creationEnabled: true, projectReadsEnabled: true });
+    expect(read.share?.envelope?.id).toBe(id);
+    await expect(store.transaction(async tx => {
+      await tx.getShare(id);
+      tx.putQuota('probe', { count: 1, expiresAt: Date.now() + 60_000 });
+    }, { readOnly: true })).rejects.toThrow('read-only');
+    expect((await db.collection(SHARING_COLLECTIONS.quotas).doc('probe').get()).exists).toBe(false);
+  });
 });
