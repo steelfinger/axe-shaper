@@ -16,7 +16,8 @@ import type { ProjectDigest } from '../../src/sharing/sharingContract';
 import { createSnapshotService } from '../../src/sharing/snapshotService';
 import type { SnapshotStore } from '../../src/sharing/snapshotService';
 import { assertSharingDeployment } from '../../src/sharing/deployment';
-import { bridgeBodyRefusal } from '../../src/sharing/hostingBridge';
+import { bridgeBodyRefusal, clientAddress, peerAddress } from '../../src/sharing/hostingBridge';
+import { createIngressLimiter } from '../../src/sharing/ingressLimiter';
 import type { SharingErrorCode } from '../../src/sharing/sharingContract';
 import { createFirestoreSnapshotStore } from './firestoreSnapshotStore';
 
@@ -33,9 +34,11 @@ const CLIENT_KEY_SECRET = defineSecret('SHARING_CLIENT_KEY_SECRET');
  * Hosting sites allowed to front this API. Hosting sets X-Forwarded-Host to the
  * site domain; the direct cloudfunctions.net / run.app URLs do not, so this
  * refuses casual direct calls. It is not authentication: a direct caller can
- * forge both headers and pick its own quota key. Creation also needs a
- * single-use App Check token, so forged keys still cost one attestation each;
- * the global daily cap bounds the rest.
+ * forge both headers and pick its own quota key. What it cannot forge is the
+ * last forwarded hop, its own address, so `PEER_PER_MINUTE` bounds it however
+ * many keys it invents. Creation also needs a single-use App Check token, so
+ * forged keys still cost one attestation each; the global daily cap bounds
+ * the rest.
  */
 const HOSTING_SITES = defineString('SHARING_HOSTING_SITES');
 /** Absolute origin for canonical and social-card URLs. Never taken from a request Host header. */
@@ -43,28 +46,20 @@ const PUBLIC_ORIGIN = defineString('SHARING_PUBLIC_ORIGIN');
 
 initializeApp();
 
-/** Ingress limits per instance. Cheap and approximate by design: maxInstances bounds the total. */
+/** Ingress limits per instance and client key. `maxInstances` bounds the total. */
 const INGRESS_PER_MINUTE: Record<SharingRequestKind, number> = { create: 6, status: 60, read: 120, manage: 30, revoke: 10 };
-const ingress = new Map<string, { windowStart: number; count: number }>();
-function allowIngress(kind: SharingRequestKind, clientKey: string): boolean {
-  const now = Date.now();
-  const windowStart = now - (now % 60_000);
-  if (ingress.size > 10_000) ingress.clear();
-  const key = `${kind}:${clientKey}`;
-  const entry = ingress.get(key);
-  if (!entry || entry.windowStart !== windowStart) { ingress.set(key, { windowStart, count: 1 }); return true; }
-  return ++entry.count <= INGRESS_PER_MINUTE[kind];
-}
-
 /**
- * The client address behind Firebase Hosting. Verified on staging (2026-10-12):
- * Hosting discards any client-sent X-Forwarded-For and the Function receives
- * exactly "<client>, <hosting proxy>". Direct calls keep caller-sent entries on
- * the left, so take the second-to-last hop, never the leftmost.
+ * All requests from one connecting peer (`peerAddress`), per instance. Far
+ * above what one client's own limits allow (226 a minute across every kind),
+ * because through Hosting the peer is a Hosting proxy that many clients
+ * share; a direct caller's peer is its own address, so this bounds it however
+ * many client keys it invents. Raise it if real traffic through one Hosting
+ * proxy ever meets it: a refusal here is a 429 for everyone behind that proxy.
  */
-export function clientAddress(forwardedFor: string | undefined): string | null {
-  const hops = (forwardedFor ?? '').split(',').map(hop => hop.trim()).filter(Boolean);
-  return hops.length >= 2 ? hops[hops.length - 2] : null;
+const PEER_PER_MINUTE = 1_200;
+const ingress = createIngressLimiter();
+function allowIngress(kind: SharingRequestKind, clientKey: string): boolean {
+  return ingress.allow(`${kind}:${clientKey}`, INGRESS_PER_MINUTE[kind]);
 }
 
 /** The service answers every storage failure with a fixed `unavailable`; the cause goes to private logs only. */
@@ -176,7 +171,8 @@ export const sharingApi = onRequest({
   res.on('close', () => { if (!res.writableFinished) abort.abort(); });
   let response: Response;
   const address = clientAddress(req.get('x-forwarded-for'));
-  if (!address || !HOSTING_SITES.value().split(',').includes(req.get('x-forwarded-host') ?? '')) {
+  const peer = peerAddress(req.get('x-forwarded-for'));
+  if (!address || !peer || !HOSTING_SITES.value().split(',').includes(req.get('x-forwarded-host') ?? '')) {
     logger.warn('sharing request without a trusted client address');
     response = new Response(JSON.stringify({ error: { code: 'unavailable' } }), { status: 503,
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -184,8 +180,14 @@ export const sharingApi = onRequest({
     const clientKey = `sha256:${createHmac('sha256', CLIENT_KEY_SECRET.value()).update(address).digest('hex')}` as ProjectDigest;
     const bodyRefusal = bridgeBodyRefusal(req.method, (req.rawBody as Buffer | undefined)?.byteLength ?? 0);
     try {
-      response = bodyRefusal ? jsonError(bodyRefusal)
-        : await sharePage(req, clientKey) ?? await sharingRuntime().handler(toFetchRequest(req, abort.signal), { clientKey });
+      if (!ingress.allow(`peer:${peer}`, PEER_PER_MINUTE)) {
+        response = req.path.startsWith('/share/')
+          ? htmlResponse(renderShareErrorPage('quota-exceeded', PUBLIC_ORIGIN.value()))
+          : jsonError('quota-exceeded');
+      } else {
+        response = bodyRefusal ? jsonError(bodyRefusal)
+          : await sharePage(req, clientKey) ?? await sharingRuntime().handler(toFetchRequest(req, abort.signal), { clientKey });
+      }
     } catch (error) {
       logger.error('sharing handler failed', error);
       response = new Response(JSON.stringify({ error: { code: 'unavailable' } }), { status: 503,

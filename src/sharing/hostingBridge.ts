@@ -21,3 +21,32 @@ export function bridgeBodyRefusal(method: string, byteLength: number): SharingEr
   if (method === 'GET' || method === 'HEAD') return 'malformed-request';
   return null;
 }
+
+function forwardedHops(forwardedFor: string | undefined): string[] {
+  return (forwardedFor ?? '').split(',').map(hop => hop.trim()).filter(Boolean);
+}
+
+/**
+ * The client address behind Firebase Hosting. Verified on staging (2026-10-12):
+ * Hosting discards any client-sent X-Forwarded-For and the Function receives
+ * exactly "<client>, <hosting proxy>". Direct calls keep caller-sent entries on
+ * the left, so take the second-to-last hop, never the leftmost. A direct
+ * caller can still choose this value; see `peerAddress`.
+ */
+export function clientAddress(forwardedFor: string | undefined): string | null {
+  const hops = forwardedHops(forwardedFor);
+  return hops.length >= 2 ? hops[hops.length - 2] : null;
+}
+
+/**
+ * The address that actually connected to the Function: the last hop, which
+ * Google's front end appends (the same staging check saw it append the
+ * Hosting proxy). Through Hosting it is a Hosting proxy shared by many
+ * clients; for a direct call to the run.app URL it is the caller's own
+ * address, which the caller cannot choose. Counting requests per peer is what
+ * bounds a direct caller that invents a new client address on every request.
+ */
+export function peerAddress(forwardedFor: string | undefined): string | null {
+  const hops = forwardedHops(forwardedFor);
+  return hops.length >= 2 ? hops[hops.length - 1] : null;
+}
