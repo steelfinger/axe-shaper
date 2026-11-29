@@ -4,13 +4,8 @@ import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { InspectorPanel } from './components/InspectorPanel';
 import { CanvasWorkspace } from './components/CanvasWorkspace';
-import { REFERENCE_TEMPLATES } from './constants/templates';
 import {
-  bridgePresetFields,
-  defaultNeckJointMechanism,
-  isTemplateCompatible,
   loadProject,
-  neckPresetFieldsForNewTemplate,
   withEmbeddedPresets,
 } from './utils/presets';
 import { buildViewer3DPath, projectForViewerLink } from './utils/viewer3dLink';
@@ -39,10 +34,8 @@ import { mirroredSegmentIndex, removeAnchorsAndUnlinkMirrors, withMirroredInsert
 import { buildProjectFilename, downloadSVGFile, exportProjectToSVG, extractProjectFromSVG } from './utils/svgExporter';
 import { downloadDXFFile, exportProjectToDXF } from './utils/dxfExporter';
 import { neckJointFabricationDisclosure } from './utils/neckJointDisclosure';
-import { getUserTemplate } from './utils/userTemplates';
-import { legacyInstrumentAppearance } from './utils/instrumentAppearance';
+import { switchingToTemplate } from './utils/projectFactory';
 import { printTiledProject } from './utils/tiledPrint';
-import { projectNameFromTemplate } from './utils/projectNaming';
 import {
   loadHandleAngleSnapPreference,
   saveHandleAngleSnapPreference,
@@ -340,73 +333,11 @@ function EditorApp({ initialProject, onNewDesign, onDirtyChange, sourceShareId }
   // Template switching - checks built-in blueprints first, then falls back
   // to a user-saved template, since both are applied the same way.
   const handleSelectTemplate = (templateId: string) => {
-    const template = REFERENCE_TEMPLATES[templateId] ?? getUserTemplate(templateId);
-    if (!template) return;
-    // Switching blueprint stays inside the instrument. The pickers only offer
-    // compatible ones, so reaching here with a mismatch means something
-    // upstream is stale - a saved template id, or a list that was not
-    // filtered - and the right answer is to refuse rather than to rebuild the
-    // document around hardware for an instrument it is not.
-    //
-    // This is the guard that matters most for a *user* template: it stores
-    // preset ids with no embedded copy, so applying a bass one to a guitar
-    // project would resolve its neck and bridge straight out of the
-    // catalogue, with nothing to fall back on.
-    if (!isTemplateCompatible(template, project)) return;
-
-    const neckJointMechanism = defaultNeckJointMechanism(templateId);
-
-    handleUpdateProject((prev) => ({
-      ...prev,
-      activeTemplateId: templateId,
-      // Appearance is an authored part of a blueprint too. Keeping the old
-      // value here made a Strat-to-SG switch retain its maple neck and Strat
-      // headstock in 3D. Older user templates have no authored appearance,
-      // so resolve their established fallback from the template they name.
-      instrumentAppearance: structuredClone(
-        template.defaultInstrumentAppearance
-          ?? legacyInstrumentAppearance(templateId, prev.instrumentType, neckJointMechanism)
-      ),
-      // Built-in blueprints and user templates both reference hardware by id,
-      // and for those this build's table is the authority - so resolve fresh
-      // rather than carrying over whatever the previous project had embedded.
-      // Remaps the template's own legacy neckPresetId to its curated
-      // equivalent (see neckPresetFieldsForNewTemplate) so the Neck picker
-      // lands on one of the 4 offered choices, not a foreign 5th row.
-      ...neckPresetFieldsForNewTemplate(template.neckPresetId, templateId, prev.instrumentType),
-      neckJointMechanism,
-      ...bridgePresetFields(template.bridgePresetId),
-      contour: {
-        anchors: JSON.parse(JSON.stringify(template.defaultAnchors)),
-        closed: true,
-      },
-      // A blueprint's edge treatment belongs to its outline. This also
-      // restores every bevelIntensity embedded in defaultAnchors; selecting
-      // a blueprint with no profile explicitly returns the body to Slab.
-      edgeProfile: template.edgeProfile
-        ? JSON.parse(JSON.stringify(template.edgeProfile))
-        : undefined,
-      // Thickness belongs to the blueprint's body in exactly the same way as
-      // its edge treatment. Missing stays missing so legacy templates keep the
-      // viewer's documented 45mm fallback rather than being rewritten.
-      bodyThicknessMm: template.bodyThicknessMm,
-      bodyTop: template.bodyTop ? JSON.parse(JSON.stringify(template.bodyTop)) : undefined,
-      // Binding belongs to a blueprint's body treatment. An absent binding
-      // explicitly clears a choice made on the previously selected body.
-      binding: template.binding ? JSON.parse(JSON.stringify(template.binding)) : undefined,
-      pickups: JSON.parse(JSON.stringify(template.defaultPickups)),
-      potentiometers: JSON.parse(JSON.stringify(template.defaultPotentiometers ?? [])),
-      switches: JSON.parse(JSON.stringify(template.defaultSwitches ?? [])),
-      // An empty list: applying a jack-free template clears a previous body's jacks.
-      jacks: JSON.parse(JSON.stringify(template.defaultJacks ?? [])),
-      pickguards: JSON.parse(JSON.stringify(template.defaultPickguards ?? [])),
-      frontRoutes: JSON.parse(JSON.stringify(template.defaultFrontRoutes ?? [])),
-      backRoutes: JSON.parse(JSON.stringify(template.defaultBackRoutes ?? [])),
-      settings: {
-        ...prev.settings,
-        name: projectNameFromTemplate(template.name),
-      },
-    }));
+    // Refuses an unknown or other-instrument template (see the function), and
+    // re-derives the v7 neck joint from the new body rather than keeping the
+    // old one - the joint places the bridge.
+    if (!switchingToTemplate(project, templateId)) return;
+    handleUpdateProject((prev) => switchingToTemplate(prev, templateId) ?? prev);
     setSelectedAnchorIds(new Set());
     setSelectedSegmentIndex(null);
     setSelectedHardware(null);

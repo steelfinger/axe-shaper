@@ -134,6 +134,11 @@ export function rotatingPickupToward(project: GuitarProject, id: string, touchPo
 
 /** Resizes the actual routed shape to match, not just the reported number - see resolvePickupSpec in presets.ts for the same scaling applied to legacy files that predate embedded anchors. */
 export function settingPickupWidth(project: GuitarProject, id: string, widthMm: number): GuitarProject {
+  // Not a size a cavity can have, and not recoverable: the anchors scale by
+  // new/current, so 0 flattens them and the next value has nothing to scale
+  // from. DecimalInput reports "0" on the way to "0.95", so this is the first
+  // keystroke of an ordinary inch entry, not an edge case.
+  if (!(widthMm > 0) || !Number.isFinite(widthMm)) return project;
   return updatingPickup(project, id, (p) => {
     const current = resolvePickupSpec(p);
     const scaleX = current.widthMm !== 0 ? widthMm / current.widthMm : 1;
@@ -142,6 +147,8 @@ export function settingPickupWidth(project: GuitarProject, id: string, widthMm: 
 }
 
 export function settingPickupHeight(project: GuitarProject, id: string, heightMm: number): GuitarProject {
+  // See settingPickupWidth.
+  if (!(heightMm > 0) || !Number.isFinite(heightMm)) return project;
   return updatingPickup(project, id, (p) => {
     const current = resolvePickupSpec(p);
     const scaleY = current.heightMm !== 0 ? heightMm / current.heightMm : 1;

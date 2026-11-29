@@ -6,6 +6,7 @@ import {
   removingPickup,
   rotatingPickupToward,
   settingPickupType,
+  settingPickupHeight,
   settingPickupWidth,
 } from '../pickupEditing';
 import {
@@ -71,6 +72,25 @@ describe('pickup editing', () => {
     const span = (anchors: typeof before.anchors) =>
       Math.max(...anchors!.map((a) => a.position.x)) - Math.min(...anchors!.map((a) => a.position.x));
     expect(span(after.anchors)).toBeCloseTo(span(before.anchors) * 2, 6);
+  });
+
+  it('ignores a zero or invalid size, so typing 0.95 in inches keeps the cavity', () => {
+    // DecimalInput reports each complete number as it is typed: "0", then
+    // "0.9", then "0.95". A 0 used to flatten the anchors for good.
+    const { project, id } = addingPickup(guitar, offeredPickupTypes('guitar')[0]);
+    const before = project.pickups.find((p) => p.id === id)!;
+    const spanY = (anchors: typeof before.anchors) =>
+      Math.max(...anchors!.map((a) => a.position.y)) - Math.min(...anchors!.map((a) => a.position.y));
+    let typed = project;
+    for (const inches of [0, 0.9, 0.95]) typed = settingPickupHeight(typed, id, inches * 25.4);
+    const after = typed.pickups.find((p) => p.id === id)!;
+    expect(after.heightMm).toBeCloseTo(0.95 * 25.4, 9);
+    expect(spanY(after.anchors)).toBeCloseTo(spanY(before.anchors) * (0.95 * 25.4) / before.heightMm, 6);
+
+    for (const bad of [0, -5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(settingPickupWidth(project, id, bad)).toBe(project);
+      expect(settingPickupHeight(project, id, bad)).toBe(project);
+    }
   });
 
   it('reseeds dimensions when the type changes', () => {

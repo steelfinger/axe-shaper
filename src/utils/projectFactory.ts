@@ -4,7 +4,9 @@ import type { GuitarProject, InstrumentType, ReferenceTemplate } from '../types/
 import { defaultStringCount } from './instrument';
 import {
   bridgePresetFields,
+  convertLegacyNeckJointToCustom,
   defaultNeckJointMechanism,
+  isTemplateCompatible,
   neckPresetFieldsForNewTemplate,
   withBundledNeckJointContract,
 } from './presets';
@@ -166,4 +168,85 @@ export function createProject(options: CreateProjectOptions = {}): GuitarProject
     ? withBundledNeckJointContract(project)
     : project;
   return { ...withBlueprintJoint, schemaVersion: requiredSchemaVersion(withBlueprintJoint) };
+}
+
+/**
+ * `prev` re-based onto another blueprint or user template, or `null` when the
+ * template is unknown or belongs to another instrument (switching instrument
+ * is New..., not a switch - see `isTemplateCompatible`).
+ *
+ * Everything that describes the body comes from the template; the document's
+ * identity (instrument, settings other than the name, metadata) stays.
+ *
+ * The v7 neck joint (`neckJointGeometry` / `neckPlacement`) is part of the
+ * body, not the document. Spreading `prev` used to carry the previous
+ * blueprint's joint across the switch, and `withEmbeddedPresets` derives
+ * `nutToBodyEdgeMm` from `neckPlacement` - so an S-style -> PRS switch moved
+ * the bridge ~58mm on a 1:1 drawing and drew the S-style's pocket. The joint
+ * is therefore dropped and re-derived exactly as `createProject` derives it
+ * for a fresh design on the same template. A user template stores no joint:
+ * fresh designs from one stay legacy, and so does a legacy document switched
+ * to one, but a document that already carries the v7 pair keeps the pair,
+ * re-frozen from the new template's neck, rather than being demoted (a file
+ * stamped 7 without the pair is refused at save).
+ */
+export function switchingToTemplate(prev: GuitarProject, templateId: string): GuitarProject | null {
+  const builtIn = REFERENCE_TEMPLATES[templateId];
+  const saved = builtIn ? undefined : getUserTemplate(templateId);
+  const template = builtIn ?? saved;
+  // The guard that matters most is for a *user* template: it stores preset
+  // ids with no embedded copy, so applying a bass one to a guitar project
+  // would resolve its neck and bridge straight out of the catalogue.
+  if (!template || !isTemplateCompatible(template, prev)) return null;
+
+  const neckJointMechanism = defaultNeckJointMechanism(templateId);
+  const { neckJointGeometry: previousJoint, neckPlacement: previousPlacement, ...rest } = prev;
+
+  const switched: GuitarProject = {
+    ...rest,
+    activeTemplateId: templateId,
+    // Appearance is an authored part of a blueprint too. Keeping the old
+    // value made a Strat-to-SG switch retain its maple neck and Strat
+    // headstock in 3D. Older user templates have no authored appearance, so
+    // resolve their established fallback from the template they name.
+    instrumentAppearance: structuredClone(
+      template.defaultInstrumentAppearance
+        ?? legacyInstrumentAppearance(templateId, prev.instrumentType, neckJointMechanism)
+    ),
+    // Resolved fresh from this build's table rather than carrying over the
+    // previous embedded copy. Remaps the template's legacy neckPresetId to its
+    // curated equivalent so the Neck picker lands on one of the offered rows.
+    ...neckPresetFieldsForNewTemplate(template.neckPresetId, templateId, prev.instrumentType),
+    neckJointMechanism,
+    ...bridgePresetFields(template.bridgePresetId),
+    contour: {
+      anchors: structuredClone(template.defaultAnchors),
+      closed: true,
+    },
+    // A blueprint's edge treatment belongs to its outline. This also restores
+    // every bevelIntensity embedded in defaultAnchors; a blueprint with no
+    // profile explicitly returns the body to Slab.
+    edgeProfile: template.edgeProfile ? structuredClone(template.edgeProfile) : undefined,
+    // Missing stays missing so legacy templates keep the viewer's documented
+    // 45mm fallback rather than being rewritten.
+    bodyThicknessMm: template.bodyThicknessMm,
+    bodyTop: template.bodyTop ? structuredClone(template.bodyTop) : undefined,
+    // An absent binding explicitly clears a choice made on the previous body.
+    binding: template.binding ? structuredClone(template.binding) : undefined,
+    pickups: structuredClone(template.defaultPickups),
+    potentiometers: structuredClone(template.defaultPotentiometers ?? []),
+    switches: structuredClone(template.defaultSwitches ?? []),
+    // An empty list: applying a jack-free template clears a previous body's jacks.
+    jacks: structuredClone(template.defaultJacks ?? []),
+    pickguards: structuredClone(template.defaultPickguards ?? []),
+    frontRoutes: structuredClone(template.defaultFrontRoutes ?? []),
+    backRoutes: structuredClone(template.defaultBackRoutes ?? []),
+    settings: {
+      ...prev.settings,
+      name: projectNameFromTemplate(template.name),
+    },
+  };
+
+  if (builtIn) return withBundledNeckJointContract(switched);
+  return previousJoint || previousPlacement ? convertLegacyNeckJointToCustom(switched) : switched;
 }
