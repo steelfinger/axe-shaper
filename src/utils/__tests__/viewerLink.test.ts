@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildViewer3DPath, PINNED_VIEWER_READ_SCHEMA, projectForViewerLink } from '../viewer3dLink';
+import {
+  buildViewer3DPath, MAX_VIEWER_LINK_PAYLOAD_BYTES, PINNED_VIEWER_READ_SCHEMA, projectForViewerLink, ViewerLinkTooLargeError,
+} from '../viewer3dLink';
 import { requiredSchemaVersion } from '../../constants/schema';
 import { createProject } from '../projectFactory';
 
@@ -105,5 +107,14 @@ describe('buildViewer3DPath', () => {
     expect(decoded).toEqual(JSON.parse(JSON.stringify(projectForViewerLink(project))));
     expect(decoded.instrumentType).toBe('bass');
     expect(decoded.stringCount).toBe(4);
+  });
+});
+
+describe('buildViewer3DPath size limit', () => {
+  it('refuses a design larger than the viewer will open from a link', async () => {
+    const project = createProject({ templateId: 's_style' });
+    const huge = { ...project, settings: { ...project.settings, name: 'x'.repeat(MAX_VIEWER_LINK_PAYLOAD_BYTES) } };
+    await expect(buildViewer3DPath(huge)).rejects.toThrow(ViewerLinkTooLargeError);
+    await expect(buildViewer3DPath(project)).resolves.toMatch(/^\/viewer3d\/#v=2&d=/);
   });
 });

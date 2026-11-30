@@ -8,6 +8,23 @@ import { requiredSchemaVersion, SCHEMA_10_KNOB_TYPE_IDS } from '../constants/sch
 // compressed, then base64url encoded. The viewer still accepts legacy #d=
 // full-project links. Keep this in sync with that repo's src/core/shareLink.ts.
 
+/**
+ * The most a #d= link may carry before compression: the viewer's own
+ * `MAX_LINK_PAYLOAD_BYTES`, from the release that caps link decompression
+ * (a crafted link could otherwise expand to gigabytes in the tab). Building a
+ * larger link would only hand the viewer a link it refuses. Real designs are
+ * far below it: the projection carries no guide image.
+ */
+export const MAX_VIEWER_LINK_PAYLOAD_BYTES = 4 * 1024 * 1024;
+
+/** The design is too large for a #d= link; see `MAX_VIEWER_LINK_PAYLOAD_BYTES`. */
+export class ViewerLinkTooLargeError extends Error {
+  constructor() {
+    super('This design is too large to open in the 3D viewer from a link.');
+    this.name = 'ViewerLinkTooLargeError';
+  }
+}
+
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
@@ -123,6 +140,8 @@ export function projectForViewerLink(project: GuitarProject): ViewerLinkProject 
  * to itself, and nothing they change can reach a precision 2D plan.
  */
 export async function buildViewer3DPath(project: GuitarProject): Promise<string> {
-  const compressed = await deflate(new TextEncoder().encode(JSON.stringify(projectForViewerLink(project))));
+  const json = new TextEncoder().encode(JSON.stringify(projectForViewerLink(project)));
+  if (json.byteLength > MAX_VIEWER_LINK_PAYLOAD_BYTES) throw new ViewerLinkTooLargeError();
+  const compressed = await deflate(json);
   return `/viewer3d/#v=2&d=${toBase64Url(compressed)}`;
 }
