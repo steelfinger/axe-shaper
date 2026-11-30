@@ -4,7 +4,11 @@ import type { createSnapshotService } from './snapshotService';
 
 export type SharingRequestKind = 'create' | 'status' | 'read' | 'manage' | 'revoke';
 /** Supplied by the server adapter from trusted proxy metadata, never request JSON/headers. */
-export interface SharingHttpContext { clientKey: ProjectDigest }
+export interface SharingHttpContext {
+  clientKey: ProjectDigest;
+  /** The connecting peer (see `peerAddress`), for the bridge's per-peer ceiling. */
+  peerKey?: string;
+}
 export interface SharingHttpDependencies {
   service: ReturnType<typeof createSnapshotService>;
   /** False means invalid/missing attestation; infrastructure errors must throw. */

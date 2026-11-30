@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -22,7 +22,13 @@ const config = production ? 'firebase.sharing-production.json' : 'firebase.stagi
 execFileSync('node', ['scripts/check-sharing-release.ts'], { cwd: root, stdio: 'inherit' });
 if (!existsSync(resolve(root, 'functions/lib/index.js'))) throw new Error('Build Functions first');
 if (!process.argv.includes('--backend-only') && !existsSync(resolve(root, 'dist/viewer3d/index.html'))) throw new Error('Run build:site first');
-if (production) writeFileSync(resolve(root, `functions/.env.${project}`), [
+// Production parameters are generated from the reviewed manifest for this
+// deploy only, and removed afterwards (see the finally below): a file left
+// behind is what a later bare `firebase deploy --project axe-shaper-web`
+// would read, and one stale copy once still said v1.3.2-web.1 / schema 9
+// against a v1.5.1 bundle, which assertSharingDeployment answers with 503.
+const productionParams = resolve(root, `functions/.env.${project}`);
+if (production) writeFileSync(productionParams, [
   `SHARING_RELEASE_TAG=${release.releaseTag}`, `SHARING_MAX_ACCEPTED_SCHEMA=${release.maxAcceptedProjectSchema}`,
   'SHARING_HOSTING_SITES=axeshaper.com,www.axeshaper.com,axe-shaper-web.web.app,axe-shaper-web.firebaseapp.com',
   'SHARING_PUBLIC_ORIGIN=https://axeshaper.com', '',
@@ -32,4 +38,8 @@ const deploy = (only: string) => execFileSync('firebase', ['deploy', '--non-inte
 // Firebase finalizes pinned Hosting after Functions succeed. One invocation also
 // avoids Hosting's pinTag auto-deploy rebuilding the same Function a second time.
 // Runtime controls are never initialized or overwritten by a deploy.
-deploy(process.argv.includes('--backend-only') ? 'firestore,functions:sharing' : 'firestore,functions:sharing,hosting');
+try {
+  deploy(process.argv.includes('--backend-only') ? 'firestore,functions:sharing' : 'firestore,functions:sharing,hosting');
+} finally {
+  if (production) rmSync(productionParams, { force: true });
+}

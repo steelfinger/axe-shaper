@@ -41,9 +41,16 @@ export interface SnapshotTransaction {
   putOperation(hash: ProjectDigest, value: CreationOperationRecord): void;
   putQuota(key: string, value: SnapshotQuotaRecord): void;
 }
+/**
+ * `readOnly` declares that the action only reads: a consistent snapshot with
+ * no locks, so the many GETs that each read `sharingControl/service` never
+ * contend with each other or with a creation. Adapters refuse a `put*` inside one.
+ */
+export interface SnapshotTransactionOptions { readOnly?: boolean }
 export interface SnapshotStore {
-  transaction<T>(action: (transaction: SnapshotTransaction) => Promise<T>): Promise<T>;
+  transaction<T>(action: (transaction: SnapshotTransaction) => Promise<T>, options?: SnapshotTransactionOptions): Promise<T>;
 }
+const READ_ONLY: SnapshotTransactionOptions = Object.freeze({ readOnly: true });
 export interface SnapshotServiceConfig {
   releaseTag: string;
   admission: ProjectAdmissionPolicy;
@@ -106,8 +113,8 @@ export function createSnapshotService(config: SnapshotServiceConfig, dependencie
   const releaseTag = config.releaseTag;
   const ttl = SHARE_OPERATION_TTL_MS;
   const { store } = dependencies;
-  const transact = async <T>(action: (tx: SnapshotTransaction) => Promise<T>): Promise<T> => {
-    try { return await store.transaction(action); } catch (error) {
+  const transact = async <T>(action: (tx: SnapshotTransaction) => Promise<T>, options?: SnapshotTransactionOptions): Promise<T> => {
+    try { return await store.transaction(action, options); } catch (error) {
       if (error instanceof SharingContractError) throw error;
       // The adapter owns private diagnostics; never send database errors to a client.
       return fail('unavailable');
@@ -198,7 +205,7 @@ export function createSnapshotService(config: SnapshotServiceConfig, dependencie
         if (!share.envelope) fail('unavailable');
         // Only the public projection crosses the service boundary.
         return share.envelope;
-      });
+      }, READ_ONLY);
     },
     async managementStatus(id: string, managementSecret: string): Promise<ShareManagementStatus> {
       requireId(id);
@@ -206,7 +213,7 @@ export function createSnapshotService(config: SnapshotServiceConfig, dependencie
       return transact(async tx => {
         const share = await authorized(tx, id, hash);
         return { id, state: share.revokedAt === null ? 'active' : 'revoked', revokedAt: share.revokedAt };
-      });
+      }, READ_ONLY);
     },
     async revoke(id: string, managementSecret: string): Promise<ShareManagementStatus> {
       requireId(id);
@@ -225,7 +232,7 @@ export function createSnapshotService(config: SnapshotServiceConfig, dependencie
         const controls = await controlsFor(tx);
         return { releaseTag, uploadPolicyRevision: policy.revision, maxAcceptedProjectSchema: policy.maxAcceptedProjectSchema,
           creationAvailable: controls.creationEnabled, projectReadAvailable: controls.projectReadsEnabled };
-      });
+      }, READ_ONLY);
     },
   };
 }

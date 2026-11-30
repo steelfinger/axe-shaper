@@ -141,6 +141,21 @@ describe('transactional snapshot service', () => {
     expect(store.shares.size).toBe(1); expect(store.operations.size).toBe(1);
     expect((await service.read(result.id)).id).toBe(result.id);
   });
+  it('runs every read in a read-only transaction and every write in a read-write one', async () => {
+    // A read-write transaction on each GET made every read of
+    // sharingControl/service contend; reads now take no locks.
+    const { store, service } = setup();
+    const { id } = await service.create(source, client);
+    expect(store.readOnlyCalls).toEqual([false]);
+    store.readOnlyCalls = [];
+    await service.read(id);
+    await service.status();
+    await service.managementStatus(id, requestFixture.managementSecret);
+    expect(store.readOnlyCalls).toEqual([true, true, true]);
+    store.readOnlyCalls = [];
+    await service.revoke(id, requestFixture.managementSecret);
+    expect(store.readOnlyCalls).toEqual([false]);
+  });
   it('requires the management secret and does not disclose state to another capability', async () => {
     const { service } = setup(); const { id } = await service.create(source, client);
     const wrongKey = generateShareCreationSecrets().managementSecret;

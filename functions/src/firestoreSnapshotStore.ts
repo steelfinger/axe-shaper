@@ -2,6 +2,7 @@ import { Timestamp } from 'firebase-admin/firestore';
 import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore';
 import type {
   CreationOperationRecord, SnapshotControls, SnapshotQuotaRecord, SnapshotRecord, SnapshotStore, SnapshotTransaction,
+  SnapshotTransactionOptions,
 } from '../../src/sharing/snapshotService';
 import type { ProjectDigest, SharedProjectEnvelope } from '../../src/sharing/sharingContract';
 
@@ -41,12 +42,17 @@ export function createFirestoreSnapshotStore(db: Firestore): SnapshotStore {
   const controls = db.collection(SHARING_COLLECTIONS.control).doc(CONTROLS_DOC);
 
   return {
-    transaction<T>(action: (tx: SnapshotTransaction) => Promise<T>): Promise<T> {
+    transaction<T>(action: (tx: SnapshotTransaction) => Promise<T>, options?: SnapshotTransactionOptions): Promise<T> {
+      const readOnly = options?.readOnly === true;
       return db.runTransaction(async (t: Transaction) => {
         // Firestore requires every read before the first write, and reruns this
         // callback on contention. Buffer writes per attempt and apply them last,
         // so a rerun starts clean and a failed attempt writes nothing.
         const writes: [DocumentReference, Record<string, unknown>][] = [];
+        const write = (ref: DocumentReference, data: Record<string, unknown>) => {
+          if (readOnly) throw new Error('write in a read-only snapshot transaction');
+          writes.push([ref, data]);
+        };
         const read = async (ref: DocumentReference) => {
           if (writes.length) throw new Error('read after write in a snapshot transaction');
           const snapshot = await t.get(ref);
@@ -71,20 +77,22 @@ export function createFirestoreSnapshotStore(db: Firestore): SnapshotStore {
             return data ? { count: data.count, expiresAt: data.expiresAt } as SnapshotQuotaRecord : null;
           },
           putShare(id, value) {
-            writes.push([share(id), { envelopeJson: value.envelope === null ? null : JSON.stringify(value.envelope),
-              managementSecretHash: value.managementSecretHash, revokedAt: value.revokedAt } satisfies StoredShare]);
+            write(share(id), { envelopeJson: value.envelope === null ? null : JSON.stringify(value.envelope),
+              managementSecretHash: value.managementSecretHash, revokedAt: value.revokedAt } satisfies StoredShare);
           },
           putOperation(hash, value) {
-            writes.push([operation(hash), { ...value, expireAt: Timestamp.fromMillis(value.expiresAt) }]);
+            write(operation(hash), { ...value, expireAt: Timestamp.fromMillis(value.expiresAt) });
           },
           putQuota(key, value) {
-            writes.push([quota(key), { ...value, expireAt: Timestamp.fromMillis(value.expiresAt) }]);
+            write(quota(key), { ...value, expireAt: Timestamp.fromMillis(value.expiresAt) });
           },
         };
         const result = await action(tx);
         for (const [ref, data] of writes) t.set(ref, data);
         return result;
-      });
+      // No locks and no contention: Firestore serves a read-only transaction
+      // from one consistent snapshot.
+      }, readOnly ? { readOnly: true } : undefined);
     },
   };
 }
