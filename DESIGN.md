@@ -400,7 +400,7 @@ color language, independent of the chrome palette above:
 - **Do** prefer a real saved project over a built-in reference blueprint when a
   public surface shows a plan. The hero ships
   `public/marketing/custom-s-style-plan.axe.svg` - a custom S-style body with
-  its schemaVersion 4 payload intact (control hardware included), so the file the page hands out opens back
+  its schemaVersion 9 payload intact (control hardware, an output jack and a sunburst flame-maple finish included), so the file the page hands out opens back
   up as an editable project.
 - **Do** keep the displayed plan and the downloadable one as separate files.
   They want opposite things: the hero renders at roughly `0.8 px/mm`, so a
@@ -415,7 +415,7 @@ color language, independent of the chrome palette above:
   should clear it; dashed secondary guides may sit just under, which reads as
   hierarchy rather than as a defect.
 - **Do** size a container that holds a plan to that plan's own aspect
-  (currently `432.07 / 672.59`). A squarer box wasted ~40% of the sheet on blank
+  (currently `433.55 / 718.71`). A squarer box wasted ~40% of the sheet on blank
   margin and shrank the drawing to pay for it; matched, it is ~9%.
 - **Do** use documentary workshop photography to show the handoff from plan to
   wood, with visible creator attribution and restrained dark treatment.
