@@ -63,7 +63,7 @@ export interface ViewerBridgeDeps {
 interface ViewerTab {
   handoff: string;
   /** SHA-256 (hex) of `handoff`, computed once on first use. */
-  handoffDigest?: Promise<string>;
+  handoffDigest?: Promise<string | null>;
   openedProject: string;
   busy: boolean;
   /** A confirmed request whose send failed retryably; a retry resends it rather than creating another. */
@@ -147,7 +147,9 @@ export function createViewerShareBridge(deps: ViewerBridgeDeps) {
       // or created: the link would store this editor's design under a 3D view
       // of someone else's.
       if (request.shown !== undefined) {
-        viewer.handoffDigest ??= sha256Hex(viewer.handoff);
+        // A digest this editor cannot compute is a design it cannot vouch
+        // for: refuse, rather than reject out of the message handler.
+        viewer.handoffDigest ??= sha256Hex(viewer.handoff).catch(() => null);
         if (request.shown !== await viewer.handoffDigest) {
           tab.postMessage(request.type === 'hello'
             ? reply(request.requestId, { type: 'hello', available: false, message: NOT_THIS_VIEW })

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import requestFixture from '../../../tests/fixtures/sharing/creation-v1.json';
 import type { GuitarProject } from '../../types/guitar';
 import { SHARE_TERMS } from '../createShare';
@@ -69,6 +69,19 @@ describe('viewer share bridge', () => {
     expect(calls).toEqual({ begun: 0, saved: 0, sent: 0 });
     await instance.handle({ data: { ...message('create', 'request-0004'), shown: handed }, origin, source: viewer.window });
     expect(viewer.sent[3]).toMatchObject({ type: 'create', ok: true });
+  });
+
+  it('refuses, rather than throwing, when it cannot compute the digest', async () => {
+    const { instance, handoff, project } = bridge();
+    const viewer = tab();
+    instance.register(viewer.window, handoff(), project());
+    const digest = vi.spyOn(crypto.subtle, 'digest').mockRejectedValue(new Error('no subtle crypto'));
+    try {
+      await instance.handle({ data: { ...message('hello'), shown: 'a'.repeat(64) }, origin, source: viewer.window });
+      expect(viewer.sent[0]).toMatchObject({ type: 'hello', available: false });
+    } finally {
+      digest.mockRestore();
+    }
   });
 
   it('answers hello with consent text and asks for a new view after an edit', async () => {

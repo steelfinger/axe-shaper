@@ -41,6 +41,20 @@ describe('createIngressLimiter', () => {
   });
 });
 
+describe('createIngressLimiter exhausted', () => {
+  it('reads the count without adding to it, and treats a zero limit as spent', () => {
+    const { now } = clock();
+    const limiter = createIngressLimiter({ now });
+    expect(limiter.exhausted('a', 2)).toBe(false);
+    expect(limiter.size).toBe(0);
+    limiter.allow('a', 2);
+    expect(limiter.exhausted('a', 2)).toBe(false);
+    limiter.allow('a', 2);
+    expect(limiter.exhausted('a', 2)).toBe(true);
+    expect(limiter.exhausted('unseen', 0)).toBe(true);
+  });
+});
+
 describe('createIngressLimiter whenFull: admit', () => {
   it('lets an unseen key through, uncounted, instead of refusing it for capacity', () => {
     const { now } = clock();

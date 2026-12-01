@@ -56,6 +56,8 @@ export function createIngressLimiter(options: {
       return limitPerMinute >= 1;
     },
     exhausted(key, limitPerMinute) {
+      // A zero limit admits nothing, as `allow` says for it.
+      if (limitPerMinute < 1) return true;
       const time = now();
       const entry = entries.get(key);
       return entry !== undefined && entry.windowStart === time - (time % INGRESS_WINDOW_MS)
