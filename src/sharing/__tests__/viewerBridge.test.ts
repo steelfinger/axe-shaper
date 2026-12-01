@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import requestFixture from '../../../tests/fixtures/sharing/creation-v1.json';
 import type { GuitarProject } from '../../types/guitar';
@@ -58,7 +57,8 @@ describe('viewer share bridge', () => {
     const { instance, handoff, project, calls } = bridge();
     const viewer = tab();
     instance.register(viewer.window, handoff(), project());
-    const handed = createHash('sha256').update(handoff()).digest('hex');
+    const handed = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(handoff()))),
+      (byte) => byte.toString(16).padStart(2, '0')).join('');
     await instance.handle({ data: { ...message('hello'), shown: handed }, origin, source: viewer.window });
     expect(viewer.sent[0]).toMatchObject({ type: 'hello', available: true });
     const other = 'c'.repeat(64);
