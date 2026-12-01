@@ -1,5 +1,5 @@
 {
-  "releaseTag": "v1.5.1-web.2",
+  "releaseTag": "v1.5.1-web.3",
   "baseCoordinatedTag": "v1.5.1",
   "confirmedIpadVersion": "1.5.1",
   "confirmedIpadEditableSchema": 10,
@@ -17,6 +17,6 @@
     "releasedAt": "2026-11-16T15:10:03Z",
     "schemaSource": "axe-shaper-ios v1.5.1: Migration.currentPayloadVersion = 10"
   },
-  "predecessorProductionTag": "v1.5.1-web.1",
+  "predecessorProductionTag": "v1.5.1-web.2",
   "productionSharingEnabled": true
 }
