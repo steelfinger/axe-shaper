@@ -192,12 +192,8 @@ export function createProject(options: CreateProjectOptions = {}): GuitarProject
  */
 export function switchingToTemplate(prev: GuitarProject, templateId: string): GuitarProject | null {
   const builtIn = REFERENCE_TEMPLATES[templateId];
-  const saved = builtIn ? undefined : getUserTemplate(templateId);
-  const template = builtIn ?? saved;
-  // The guard that matters most is for a *user* template: it stores preset
-  // ids with no embedded copy, so applying a bass one to a guitar project
-  // would resolve its neck and bridge straight out of the catalogue.
-  if (!template || !isTemplateCompatible(template, prev)) return null;
+  const template = switchableTemplate(prev, templateId);
+  if (!template) return null;
 
   const neckJointMechanism = defaultNeckJointMechanism(templateId);
   const { neckJointGeometry: previousJoint, neckPlacement: previousPlacement, ...rest } = prev;
@@ -247,6 +243,21 @@ export function switchingToTemplate(prev: GuitarProject, templateId: string): Gu
     },
   };
 
-  if (builtIn) return withBundledNeckJointContract(switched);
-  return previousJoint || previousPlacement ? convertLegacyNeckJointToCustom(switched) : switched;
+  const result = builtIn ? withBundledNeckJointContract(switched)
+    : previousJoint || previousPlacement ? convertLegacyNeckJointToCustom(switched) : switched;
+  // Restamped as `createProject` does, so a schema 3-6 document switched to a
+  // blueprint carrying the v7 pair does not hold its old version in memory.
+  return { ...result, schemaVersion: requiredSchemaVersion(result) };
+}
+
+/**
+ * The template `switchingToTemplate` would apply, or null when it would
+ * refuse: unknown, or for another instrument. The guard that matters most is
+ * for a *user* template: it stores preset ids with no embedded copy, so
+ * applying a bass one to a guitar project would resolve its neck and bridge
+ * straight out of the catalogue. Cheap - it builds nothing.
+ */
+export function switchableTemplate(prev: GuitarProject, templateId: string): ReferenceTemplate | null {
+  const template = REFERENCE_TEMPLATES[templateId] ?? getUserTemplate(templateId);
+  return template && isTemplateCompatible(template, prev) ? template : null;
 }

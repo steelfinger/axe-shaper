@@ -72,6 +72,15 @@ describe('createSharingIngress', () => {
     expect(results.filter(Boolean)).toHaveLength(10);
     expect(ingress.allow('read', 'someone-else', 'hosting-proxy')).toBe(true);
   });
+  it('does not let a peer over its limit fill the client map with minted keys', () => {
+    // Checking the client first stored every minted key before the peer
+    // refused it, so one direct caller could fill the map and lock out every
+    // new client on the instance for the rest of the window.
+    const { now } = clock();
+    const ingress = createSharingIngress({ perClientPerMinute: { read: 120 }, perPeerPerMinute: 10, clientKeys: 20, now });
+    for (let index = 0; index < 1_000; index++) ingress.allow('read', `minted-${index}`, 'direct-caller');
+    for (let index = 0; index < 10; index++) expect(ingress.allow('read', `real-${index}`, `proxy-${index}`)).toBe(true);
+  });
 });
 
 describe('forwarded addresses', () => {

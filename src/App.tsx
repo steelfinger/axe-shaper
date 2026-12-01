@@ -34,7 +34,7 @@ import { mirroredSegmentIndex, removeAnchorsAndUnlinkMirrors, withMirroredInsert
 import { buildProjectFilename, downloadSVGFile, exportProjectToSVG, extractProjectFromSVG } from './utils/svgExporter';
 import { downloadDXFFile, exportProjectToDXF } from './utils/dxfExporter';
 import { neckJointFabricationDisclosure } from './utils/neckJointDisclosure';
-import { switchingToTemplate } from './utils/projectFactory';
+import { switchableTemplate, switchingToTemplate } from './utils/projectFactory';
 import { printTiledProject } from './utils/tiledPrint';
 import {
   loadHandleAngleSnapPreference,
@@ -336,7 +336,7 @@ function EditorApp({ initialProject, onNewDesign, onDirtyChange, sourceShareId }
     // Refuses an unknown or other-instrument template (see the function), and
     // re-derives the v7 neck joint from the new body rather than keeping the
     // old one - the joint places the bridge.
-    if (!switchingToTemplate(project, templateId)) return;
+    if (!switchableTemplate(project, templateId)) return;
     handleUpdateProject((prev) => switchingToTemplate(prev, templateId) ?? prev);
     setSelectedAnchorIds(new Set());
     setSelectedSegmentIndex(null);
