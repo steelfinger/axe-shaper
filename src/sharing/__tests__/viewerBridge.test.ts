@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import requestFixture from '../../../tests/fixtures/sharing/creation-v1.json';
 import type { GuitarProject } from '../../types/guitar';
@@ -44,6 +45,30 @@ describe('viewer share bridge', () => {
     expect(readViewerRequest(message('delete'))).toBeNull();
     expect(readViewerRequest(message('create', 'x'))).toBeNull();
     expect(readViewerRequest('hello')).toBeNull();
+  });
+
+  it('reads the shown-payload digest when sent, and refuses a malformed one', () => {
+    const shown = 'b'.repeat(64);
+    expect(readViewerRequest({ ...message('hello'), shown })).toEqual({ type: 'hello', requestId: 'request-0001', shown });
+    expect(readViewerRequest({ ...message('hello'), shown: 'B'.repeat(64) })).toBeNull();
+    expect(readViewerRequest({ ...message('hello'), shown: 7 })).toBeNull();
+  });
+
+  it('refuses a viewer tab that reports a design other than the one handed to it', async () => {
+    const { instance, handoff, project, calls } = bridge();
+    const viewer = tab();
+    instance.register(viewer.window, handoff(), project());
+    const handed = createHash('sha256').update(handoff()).digest('hex');
+    await instance.handle({ data: { ...message('hello'), shown: handed }, origin, source: viewer.window });
+    expect(viewer.sent[0]).toMatchObject({ type: 'hello', available: true });
+    const other = 'c'.repeat(64);
+    await instance.handle({ data: { ...message('hello', 'request-0002'), shown: other }, origin, source: viewer.window });
+    expect(viewer.sent[1]).toMatchObject({ type: 'hello', available: false, message: expect.stringContaining('no longer showing') });
+    await instance.handle({ data: { ...message('create', 'request-0003'), shown: other }, origin, source: viewer.window });
+    expect(viewer.sent[2]).toMatchObject({ type: 'create', ok: false, retryable: false });
+    expect(calls).toEqual({ begun: 0, saved: 0, sent: 0 });
+    await instance.handle({ data: { ...message('create', 'request-0004'), shown: handed }, origin, source: viewer.window });
+    expect(viewer.sent[3]).toMatchObject({ type: 'create', ok: true });
   });
 
   it('answers hello with consent text and asks for a new view after an edit', async () => {
