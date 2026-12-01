@@ -8,7 +8,7 @@ import {
   loadProject,
   withEmbeddedPresets,
 } from './utils/presets';
-import { buildViewer3DPath, projectForViewerLink } from './utils/viewer3dLink';
+import { buildViewer3DPath, projectForViewerLink, ViewerLinkTooLargeError } from './utils/viewer3dLink';
 import type {
   GuitarProject,
   GuideImageState,
@@ -680,9 +680,11 @@ function EditorApp({ initialProject, onNewDesign, onDirtyChange, sourceShareId }
       } else {
         window.location.href = path;
       }
-    } catch {
+    } catch (error) {
       newTab?.close();
-      alert('This browser can’t open the 3D view. Try updating it or use a different browser.');
+      alert(error instanceof ViewerLinkTooLargeError
+        ? error.message
+        : 'This browser can’t open the 3D view. Try updating it or use a different browser.');
     }
   };
 
