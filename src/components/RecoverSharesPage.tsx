@@ -26,7 +26,7 @@ function RecoverShare({ pending, onDismiss }: { pending: SavedPendingShare; onDi
   const recover = async () => {
     if (busy || terminal || expired) return;
     setBusy(true);
-    const result = await sendShare(pending, fetch, getAppCheckToken);
+    const result = await sendShare(pending, (input, init) => fetch(input, init), getAppCheckToken);
     if (result.ok) {
       const storage = sharingStorage();
       if (rememberShareKey(storage, result.id, { managementSecret: pending.managementSecret,

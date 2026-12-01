@@ -41,6 +41,20 @@ describe('createIngressLimiter', () => {
   });
 });
 
+describe('createIngressLimiter exhausted', () => {
+  it('reads the count without adding to it, and treats a zero limit as spent', () => {
+    const { now } = clock();
+    const limiter = createIngressLimiter({ now });
+    expect(limiter.exhausted('a', 2)).toBe(false);
+    expect(limiter.size).toBe(0);
+    limiter.allow('a', 2);
+    expect(limiter.exhausted('a', 2)).toBe(false);
+    limiter.allow('a', 2);
+    expect(limiter.exhausted('a', 2)).toBe(true);
+    expect(limiter.exhausted('unseen', 0)).toBe(true);
+  });
+});
+
 describe('createIngressLimiter whenFull: admit', () => {
   it('lets an unseen key through, uncounted, instead of refusing it for capacity', () => {
     const { now } = clock();
@@ -71,6 +85,15 @@ describe('createSharingIngress', () => {
     const results = Array.from({ length: 100 }, (_, index) => ingress.allow('read', `minted-${index}`, 'direct-caller'));
     expect(results.filter(Boolean)).toHaveLength(10);
     expect(ingress.allow('read', 'someone-else', 'hosting-proxy')).toBe(true);
+  });
+  it('does not let a peer over its limit fill the client map with minted keys', () => {
+    // Checking the client first stored every minted key before the peer
+    // refused it, so one direct caller could fill the map and lock out every
+    // new client on the instance for the rest of the window.
+    const { now } = clock();
+    const ingress = createSharingIngress({ perClientPerMinute: { read: 120 }, perPeerPerMinute: 10, clientKeys: 20, now });
+    for (let index = 0; index < 1_000; index++) ingress.allow('read', `minted-${index}`, 'direct-caller');
+    for (let index = 0; index < 10; index++) expect(ingress.allow('read', `real-${index}`, `proxy-${index}`)).toBe(true);
   });
 });
 

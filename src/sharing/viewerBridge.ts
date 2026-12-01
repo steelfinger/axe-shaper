@@ -22,7 +22,11 @@ import type { PendingShare, SharePreflight, ShareSendResult } from './shareLinkC
  */
 export const SHARE_BRIDGE = Object.freeze({ channel: 'axe-shaper/share', version: 1 } as const);
 
-export interface ViewerRequest { type: 'hello' | 'create'; requestId: string }
+/**
+ * `shown`, when the viewer sends it, is the SHA-256 (hex) of the payload JSON
+ * the viewer tab is displaying. Viewers before v0.1.32 do not send it.
+ */
+export interface ViewerRequest { type: 'hello' | 'create'; requestId: string; shown?: string }
 
 export type BridgeReply = { channel: typeof SHARE_BRIDGE.channel; version: typeof SHARE_BRIDGE.version; requestId: string } & (
   | { type: 'hello'; available: true; title: string; author: string | null; terms: string[]; changedSinceView: boolean }
@@ -32,6 +36,7 @@ export type BridgeReply = { channel: typeof SHARE_BRIDGE.channel; version: typeo
 );
 
 const REQUEST_ID = /^[A-Za-z0-9_-]{8,64}$/;
+const DIGEST = /^[0-9a-f]{64}$/;
 
 export function readViewerRequest(data: unknown): ViewerRequest | null {
   if (typeof data !== 'object' || data === null) return null;
@@ -39,7 +44,9 @@ export function readViewerRequest(data: unknown): ViewerRequest | null {
   if (message.channel !== SHARE_BRIDGE.channel || message.version !== SHARE_BRIDGE.version) return null;
   if (message.type !== 'hello' && message.type !== 'create') return null;
   if (typeof message.requestId !== 'string' || !REQUEST_ID.test(message.requestId)) return null;
-  return { type: message.type, requestId: message.requestId };
+  if (message.shown === undefined) return { type: message.type, requestId: message.requestId };
+  if (typeof message.shown !== 'string' || !DIGEST.test(message.shown)) return null;
+  return { type: message.type, requestId: message.requestId, shown: message.shown };
 }
 
 export interface ViewerBridgeDeps {
@@ -55,11 +62,20 @@ export interface ViewerBridgeDeps {
 
 interface ViewerTab {
   handoff: string;
+  /** SHA-256 (hex) of `handoff`, computed once on first use. */
+  handoffDigest?: Promise<string | null>;
   openedProject: string;
   busy: boolean;
   /** A confirmed request whose send failed retryably; a retry resends it rather than creating another. */
   retry?: { pending: PendingShare; title: string };
 }
+
+async function sha256Hex(text: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+const NOT_THIS_VIEW = 'This 3D view is no longer showing the design this editor opened. Reopen View in 3D to share it.';
 
 export interface BridgeEvent { data: unknown; origin: string; source: MessageEventSource | null }
 
@@ -125,6 +141,22 @@ export function createViewerShareBridge(deps: ViewerBridgeDeps) {
       const viewer = viewers.get(tab);
       const request = viewer && readViewerRequest(event.data);
       if (!viewer || !request) return;
+      // A tab keeps its opener across a reload or a pasted link, so the window
+      // alone does not say it still shows what View in 3D handed it. A viewer
+      // that reports a different payload is refused before anything is checked
+      // or created: the link would store this editor's design under a 3D view
+      // of someone else's.
+      if (request.shown !== undefined) {
+        // A digest this editor cannot compute is a design it cannot vouch
+        // for: refuse, rather than reject out of the message handler.
+        viewer.handoffDigest ??= sha256Hex(viewer.handoff).catch(() => null);
+        if (request.shown !== await viewer.handoffDigest) {
+          tab.postMessage(request.type === 'hello'
+            ? reply(request.requestId, { type: 'hello', available: false, message: NOT_THIS_VIEW })
+            : reply(request.requestId, { type: 'create', ok: false, message: NOT_THIS_VIEW, retryable: false }), deps.origin);
+          return;
+        }
+      }
       const response = request.type === 'hello' ? await hello(viewer, request.requestId) : await create(viewer, request.requestId);
       tab.postMessage(response, deps.origin);
     },
