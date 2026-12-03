@@ -1,35 +1,52 @@
 import { useEffect } from 'react';
+import { PlanReveal } from './PlanReveal';
+import { SpinViewerButton } from './SpinViewer';
 import {
   ArrowRight,
   Box,
-  Download,
+  Camera,
   Code2,
   Link2,
   Mail,
   PenLine,
   Printer,
-  Ruler,
   Share2,
   ShieldCheck,
 } from 'lucide-react';
 /**
  * A real project saved out of the editor - a custom S-style body rather than
- * one of the built-in reference blueprints, so the hero shows what someone
- * makes with this rather than what ships in the box.
+ * one of the built-in reference blueprints, so the page shows what someone
+ * makes with Axe Shaper rather than only what ships in the box.
  *
- * Two files, because the screen and the printer want opposite things. The
+ * Two plan files, because the screen and the printer want opposite things. The
  * download is the plan at its true print weights, thin enough to cut to
  * accurately. The display copy is the same geometry with heavier strokes, so
- * it survives being scaled into the hero. See scripts/build-marketing-plan.ts.
+ * it survives being scaled into the page. See scripts/build-marketing-plan.ts.
  */
 const PLAN_PRINT_URL = '/marketing/custom-s-style-plan.axe.svg';
 const PLAN_DISPLAY_URL = '/marketing/custom-s-style-plan-display.svg';
 
 /**
- * A real screenshot of the shipping iPad app, not a CSS mockup. It replaces
- * one: the frame used to draw its own toolbar, measure chip and Apple Pencil
- * over the plan SVG, and every one of those is in the picture itself now -
- * drawing them again on top would double the toolbar.
+ * Our own 3D render of the exact custom S-style project above: flame-maple
+ * sunburst finish, slanted single-coils, white pickguard, three pots, blade
+ * switch, and output jack in the Space scene.
+ */
+const HERO_RENDER_1X_URL = '/photos/hero-guitar-nebula-1000.webp';
+const HERO_RENDER_2X_URL = '/photos/hero-guitar-nebula-1844.webp';
+/**
+ * The same project from the viewer's Front camera, cut out on transparency.
+ * PlanReveal places it at measured plan millimetres (FRONT_RENDER_MM), so it
+ * lines up with the plan's own outline; recapture both together.
+ */
+const FRONT_RENDER_URL = '/photos/s-style-front-3d.webp';
+const HERO_RENDER_ALT =
+  'A 3D render from Axe Shaper of a custom S-style electric guitar floating in the Space scene: '
+  + 'a flame-maple sunburst body with a white pickguard, three slanted single-coil pickups, '
+  + 'a tremolo bridge, three white control knobs, a five-way switch, an output jack, and a dark '
+  + 'fretboard with white block inlays.';
+
+/**
+ * A real screenshot of the shipping iPad app, not a CSS mockup.
  *
  * 4:3 landscape, from a 2732x2048 iPad Pro shot. `.ipad-device` and
  * `.ipad-hero-screen` set that ratio explicitly, so a replacement from a
@@ -102,7 +119,7 @@ function Footer(): React.JSX.Element {
   return (
     <footer className="marketing-footer">
       <Brand />
-      <p>Precision tools for builders who measure twice.</p>
+      <p>Imagine electric guitars grounded in real geometry.</p>
       <nav aria-label="Footer">
         <a href="/ipad">iPad</a>
         <a href="/privacy">Privacy</a>
@@ -181,11 +198,11 @@ function IpadPage(): React.JSX.Element {
       <main>
         <section className="ipad-hero">
           <div className="ipad-hero-copy">
-            <h1>Shape a solid body. Take it to the bench.</h1>
-            <p>Design solid-body electric guitar and bass bodies on iPad with exact millimetre dimensions, live symmetry, and an export you can print at full scale.</p>
+            <h1>Sketch a dream guitar. Spin it in 3D.</h1>
+            <p>Design solid-body electric guitars and basses on iPad with Apple Pencil or touch, live symmetry, rich finishes, and native 3D preview—grounded in exact millimetre geometry.</p>
             <div className="ipad-hero-actions">
               <a className="marketing-button primary" href={APP_STORE_URL} {...external}>Download on the App Store <ArrowRight size={17} /></a>
-              <a className="marketing-button secondary" href="#features">Explore the tool <ArrowRight size={17} /></a>
+              <a className="marketing-button secondary" href="#features">Explore the studio <ArrowRight size={17} /></a>
             </div>
             <p className="ipad-release-note">{IPAD_PRICE_NOTE}.</p>
           </div>
@@ -197,45 +214,45 @@ function IpadPage(): React.JSX.Element {
         </section>
 
         <section className="ipad-intro" id="workflow">
-          <h2>Twenty starting points. Every curve yours.</h2>
-          <p>Begin with one of 20 built-in solid-body templates—guitar and bass—or bring in a photo or camera scan for reference. You can also start from a blank outline. Axe Shaper keeps the work grounded in measurements from the first anchor to the printed template.</p>
+          <h2>Twenty starting shapes. Endless what-ifs.</h2>
+          <p>Start from 20 built-in guitar and bass templates, snap a photo or scan a napkin sketch with the iPad camera, or draw from a blank outline. Whether you are dreaming up instruments on the couch or planning a real build, every proportion stays grounded in real-world millimetres.</p>
         </section>
 
         <section className="ipad-features" id="features">
           <article>
-            <span>01</span>
-            <h2>Draw with intent.</h2>
-            <p>Shape smooth body contours with Apple Pencil or touch. Live symmetry keeps a balanced design in step while you work.</p>
+            <PenLine size={22} aria-hidden="true" />
+            <h2>Shape with Pencil or touch.</h2>
+            <p>Pull smooth Bezier contours directly on the glass. Live symmetry keeps balanced silhouettes effortless while you experiment.</p>
           </article>
           <article>
-            <span>02</span>
-            <h2>Trace what you trust.</h2>
-            <p>Import a photo or scan a template with the iPad camera, then calibrate it from two real-world points before tracing.</p>
+            <Camera size={22} aria-hidden="true" />
+            <h2>Trace a sketch or photo.</h2>
+            <p>Import a reference photo or scan a paper drawing with the iPad camera, calibrate it between two points, and turn it into clean curves.</p>
           </article>
           <article>
-            <span>03</span>
-            <h2>Check the build.</h2>
-            <p>Place pickups, bridges, neck pockets, routs, pickguards, and layers. Inspect the design in 3D before making sawdust.</p>
+            <Box size={22} aria-hidden="true" />
+            <h2>See it in native 3D.</h2>
+            <p>Place pickups, bridges, pickguards, controls, edge carves, and finishes—then orbit the instrument in studio or scenic environments and share a snapshot.</p>
           </article>
           <article>
-            <span>04</span>
-            <h2>Print the pattern.</h2>
-            <p>Export a tiled, full-size PDF with a calibration square—ready to check, print, and take into the workshop.</p>
+            <Printer size={22} aria-hidden="true" />
+            <h2>Print at 1:1 when you want to build.</h2>
+            <p>Every design stays true-to-scale. Export a tiled, full-size PDF with a calibration square, or save a portable <code>.axe.svg</code> for the web studio.</p>
           </article>
         </section>
 
         <section className="ipad-privacy-note">
           <ShieldCheck size={28} aria-hidden="true" />
           <div>
-            <h2>Your work stays yours.</h2>
+            <h2>Your designs stay yours.</h2>
             <p>Axe Shaper for iPad has no account, analytics, or advertising. Projects and reference images stay on your device or in the Files location you choose.</p>
           </div>
           <a href="/privacy">Read the privacy policy <ArrowRight size={16} /></a>
         </section>
 
         <section className="closing-section">
-          <h2>Start with a familiar body. End with your own.</h2>
-          <p>Get Axe Shaper for iPad, or start designing in the browser today.</p>
+          <h2>Start with a familiar silhouette. End with yours.</h2>
+          <p>Get Axe Shaper for iPad as a one-time purchase, or try the free browser studio first.</p>
           <div className="ipad-hero-actions">
             <a className="marketing-button primary" href={APP_STORE_URL} {...external}>Download on the App Store <ArrowRight size={17} /></a>
             <a className="marketing-button secondary" href="/app">Open web editor <ArrowRight size={17} /></a>
@@ -260,8 +277,8 @@ export function MarketingSite({ path }: { path: string }): React.JSX.Element {
       : path === '/support'
         ? 'Support — Axe Shaper'
         : path === '/ipad'
-          ? 'Axe Shaper for iPad — Solid-body guitar and bass design'
-        : 'Axe Shaper — True-scale guitar and bass body designer';
+          ? 'Axe Shaper for iPad — Design electric guitars and basses in 2D & 3D'
+          : 'Axe Shaper — Imagine and design electric guitars in 2D & 3D';
     const scrollToHash = () => {
       if (!window.location.hash) return;
       requestAnimationFrame(() => document.querySelector(window.location.hash)?.scrollIntoView());
@@ -279,13 +296,12 @@ export function MarketingSite({ path }: { path: string }): React.JSX.Element {
   if (path === '/ipad') return <IpadPage />;
 
   return (
-    <div className="marketing-page">
-      <header className="marketing-nav">
+    <div className="marketing-page marketing-home">
+      <header className="marketing-nav over-stage">
         <Brand />
         <nav aria-label="Main navigation">
-          <a href="#linked-geometry">Linked geometry</a>
-          <a href="#see-it-in-3d">3D</a>
-          <a href="#how-it-works">How it works</a>
+          <a href="#two-truths">Render to plan</a>
+          <a href="#see-it-in-3d">3D viewer</a>
           <a href="#ipad">iPad</a>
           <a href={GITHUB_URL} {...external}>Open source</a>
         </nav>
@@ -293,107 +309,52 @@ export function MarketingSite({ path }: { path: string }): React.JSX.Element {
       </header>
 
       <main>
-        <section className="marketing-hero">
-          <div className="hero-backdrop" aria-hidden="true" />
-          <div className="hero-copy">
-            <h1>Shape the body. Trust the blueprint.</h1>
-            <p className="hero-lede">Design a solid-body electric guitar or bass with the neck, bridge, pickups, and scale length working as one measured system—then export a true-scale plan for the shop.</p>
+        <section className="stage-hero" aria-labelledby="hero-title">
+          <img
+            className="stage-hero-render"
+            src={HERO_RENDER_2X_URL}
+            srcSet={`${HERO_RENDER_1X_URL} 1000w, ${HERO_RENDER_2X_URL} 1844w`}
+            sizes="100vw"
+            alt={HERO_RENDER_ALT}
+            width={1844}
+            height={1314}
+            fetchPriority="high"
+          />
+          <div className="stage-hero-copy">
+            <h1 id="hero-title">Imagine a guitar. <span>See it like it’s real.</span></h1>
+            <p className="hero-lede">Shape your own solid-body guitar or bass from a blank outline or one of 20 starting silhouettes, dress it in woods, bursts and hardware, and turn it in 3D as if it already existed.</p>
             <div className="hero-actions">
               <a className="marketing-button primary" href="/app">Design in your browser <ArrowRight size={17} /></a>
-              <a className="marketing-button secondary" href={GITHUB_URL} {...external}><Code2 size={17} /> View source</a>
+              <SpinViewerButton planUrl={PLAN_PRINT_URL} className="marketing-button glass" />
             </div>
-            <p className="hero-note"><ShieldCheck size={15} /> Free web editor · no account required · projects save to your device</p>
+            <p className="hero-note"><ShieldCheck size={15} /> Free and open source · no account · projects stay on your device</p>
           </div>
-
-          <figure className="blueprint-stage">
-            <div className="sheet-tab"><span>Custom S-style body</span><span>647.7 mm · slanted pickups · 3 pots · jack</span></div>
-            <div className="blueprint-sheet">
-              <img
-                src={PLAN_DISPLAY_URL}
-                alt="A true-scale plan for a custom S-style guitar body: the body outline and edge inset, a neck pocket, three single-coil pickup routes slanted at 20 degrees, a tremolo bridge rout and marked saddle line, three potentiometers, a five-way blade switch and an output jack drawn at their real footprint, front and back cavity routes, a pickguard, the centreline and neck-joint guides, and a 100 mm calibration box."
-                width={1639}
-                height={2716}
-              />
-            </div>
-            <figcaption className="sheet-actions">
-              <a className="sheet-action" href={PLAN_PRINT_URL} download="axe-shaper-custom-s-style.axe.svg">
-                <Download size={15} /> Download this plan
-                <small>40 KB .axe.svg</small>
-              </a>
-              <a className="sheet-action" href={`/app?plan=${encodeURIComponent(PLAN_PRINT_URL)}`}>
-                <PenLine size={15} /> Open it in the editor
-                <small>no account needed</small>
-              </a>
-            </figcaption>
-            <div className="bench-callout callout-scale">
-              <Ruler size={16} />
-              <span><strong>100 × 100 mm</strong>Measure this square after printing. If it is off, the print is scaled.</span>
-            </div>
-          </figure>
+          <p className="stage-hero-caption">
+            <span>Custom S-style, flame-maple sunburst</span>
+            <span className="mono"><span>647.7 mm scale</span> · <span>3 × 20° single-coils</span> · <span>3 pots</span> · <span>jack</span></span>
+            <span>Rendered by Axe Shaper’s 3D viewer</span>
+          </p>
         </section>
 
-        <section className="proof-strip" aria-label="What the export guarantees">
-          <div><span className="proof-value">1:1</span><span>prints true to scale on ordinary A4 or Letter, with a calibration square to prove it</span></div>
-          <div><span className="proof-value">mm</span><span>every anchor stored in physical millimetres, never inches</span></div>
-          <div><span className="proof-value">20</span><span>built-in body blueprints, guitar and bass</span></div>
-          <div><span className="proof-value">MIT</span><span>open source, free, and yours to fork</span></div>
-        </section>
-
-        <section className="linked-section" id="linked-geometry">
-          <div className="linked-copy">
-            <h2>An instrument is not a pile of independent shapes.</h2>
-            <p>Change the neck or scale and the saddle line must still land where the guitar or bass can intonate. Axe Shaper keeps that relationship in the project instead of asking you to reconstruct it in a generic vector editor.</p>
-          </div>
-          <ol className="geometry-chain">
-            <li className="chain-item"><strong>Scale length</strong><small>647.7 mm</small><span>you choose it</span></li>
-            <li className="chain-link" aria-hidden="true"><Link2 size={20} /></li>
-            <li className="chain-item"><strong>Neck pocket</strong><small>55.56 mm wide</small><span>the joint follows</span></li>
-            <li className="chain-link" aria-hidden="true"><Link2 size={20} /></li>
-            <li className="chain-item"><strong>Saddle line</strong><small>+ 2.0 mm compensation</small><span>and the bridge lands here</span></li>
-          </ol>
-        </section>
+        <PlanReveal
+          displayPlanUrl={PLAN_DISPLAY_URL}
+          printPlanUrl={PLAN_PRINT_URL}
+          renderUrl={FRONT_RENDER_URL}
+          printPlanSize="40 KB .axe.svg"
+        />
 
         <section className="viewer3d-section" id="see-it-in-3d">
           <figure className="viewer3d-shot">
             <img src={VIEWER_SCREENSHOT_URL} alt={VIEWER_SCREENSHOT_ALT} width={1600} height={1143} loading="lazy" />
           </figure>
           <div className="viewer3d-copy">
-            <h2>See it in 3D before you cut.</h2>
-            <p>One click turns the plan into a guitar or bass you can turn in your hands: the body, neck, pickups, bridge and finish, drawn from the same measurements you will print.</p>
+            <h2>Put it somewhere worth seeing.</h2>
+            <p>One click turns any design into a finished instrument: body carves, neck, fretboard, pickups, bridge, knobs and finish, all built from the drawing.</p>
             <ul className="viewer3d-points">
-              <li><Box size={17} /><span>Orbit it, check the side profile, or drop it into a studio, canyon, alpine or Finnish lake scene.</span></li>
-              <li><Share2 size={17} /><span>Save an image or copy a 3D link to show a friend, a forum, or the builder you hope will make it.</span></li>
+              <li><Box size={17} /><span>Orbit it, check the side carve, or set it in the Studio, Canyon, Alps, Koli or Space scene.</span></li>
+              <li><Share2 size={17} /><span>Save a clean image or copy a 3D link for your bandmates, a forum, or the luthier you hope will build it.</span></li>
+              <li><Link2 size={17} /><span>Every design is one <code>.axe.svg</code> file: reopen it months later with every curve still editable.</span></li>
             </ul>
-            <a className="marketing-button secondary" href={`/app?plan=${encodeURIComponent(PLAN_PRINT_URL)}`}>Open a design and view it in 3D <ArrowRight size={17} /></a>
-          </div>
-        </section>
-
-        <section className="workflow-section" id="how-it-works">
-          <h2 className="section-heading">Plan, print, cut.</h2>
-          <div className="workflow-grid">
-            <div className="workflow-rail" aria-hidden="true"><span /><span /><span /></div>
-            <article><Ruler size={24} /><h3>Start from measured geometry</h3><p>Choose from 20 guitar and bass blueprints, or trace a calibrated photo of your own. Every anchor you drag stays in physical millimetres.</p></article>
-            <article><Printer size={24} /><h3>Print it on the paper you have</h3><p>No plotter needed: the full-size plan tiles across ordinary A4 or Letter sheets, each labelled with its place in the grid, and a calibration square catches printer scaling before you cut.</p></article>
-            <article><Link2 size={24} /><h3>Carry the work forward</h3><p>Reopen the same <code>.axe.svg</code> months later with every curve, preset and pickup still editable — the project data rides inside the drawing.</p></article>
-          </div>
-        </section>
-
-        <section className="workbench-section" id="workbench">
-          <div className="workbench-collage">
-            <figure className="workbench-photo workbench-photo-wide">
-              <img src="/photos/unfinished-guitar-body.webp" alt="An unfinished electric guitar body, its cavities already routed, on a padded luthier's workbench" loading="lazy" />
-              <figcaption>Photo by <a href="https://unsplash.com/@alexkall?utm_source=axe_shaper&utm_medium=referral" {...external}>Alex Kalligas</a> on <a href="https://unsplash.com/photos/N_kSeJWM6xM?utm_source=axe_shaper&utm_medium=referral" {...external}>Unsplash</a></figcaption>
-            </figure>
-            <img className="workbench-mark" src="/brand/axe-shaper-mark-large.png" alt="" aria-hidden="true" loading="lazy" />
-            <figure className="workbench-photo workbench-photo-tall">
-              <img src="/photos/guitar-body-workbench.webp" alt="An unfinished electric guitar body resting under a workshop lamp" loading="lazy" />
-              <figcaption>Photo by <a href="https://unsplash.com/@alexkall?utm_source=axe_shaper&utm_medium=referral" {...external}>Alex Kalligas</a> on <a href="https://unsplash.com/photos/_AL_uONnBTg?utm_source=axe_shaper&utm_medium=referral" {...external}>Unsplash</a></figcaption>
-            </figure>
-          </div>
-          <div className="workbench-copy">
-            <h2>Drawn to be cut.</h2>
-            <p>The drawing is not the destination. It becomes a paper pattern, a router guide, and eventually an instrument. Axe Shaper keeps the digital plan grounded in the measurements that survive that handoff.</p>
-            <a className="marketing-button secondary" href="/app">Start a shop-ready plan <ArrowRight size={17} /></a>
           </div>
         </section>
 
@@ -404,8 +365,8 @@ export function MarketingSite({ path }: { path: string }): React.JSX.Element {
             </div>
           </div>
           <div className="ipad-copy">
-            <h2>A solid-body workbench, built for iPad.</h2>
-            <p>Design solid-body electric guitar and bass bodies with the same measured approach: start from 20 templates, trace a real-world reference, shape every curve, and export a full-size pattern for the shop.</p>
+            <h2>Take it to the couch.</h2>
+            <p>Axe Shaper for iPad is the same idea built for the glass: shape curves with Apple Pencil or touch, trace a photo with the camera, turn the guitar in native 3D, and print the plan at full size. No account, no subscription.</p>
             <div className="ipad-copy-actions">
               <AppStoreBadge />
               <a className="marketing-button secondary" href="/ipad">Explore Axe Shaper for iPad <ArrowRight size={17} /></a>
@@ -415,8 +376,8 @@ export function MarketingSite({ path }: { path: string }): React.JSX.Element {
         </section>
 
         <section className="closing-section">
-          <h2>Your next body starts as a line you can trust.</h2>
-          <p>Open the editor, choose a blueprint, and make the first curve yours.</p>
+          <h2>What does your guitar look like?</h2>
+          <p>Open the editor, pick a starting shape or a blank outline, and find out.</p>
           <a className="marketing-button primary" href="/app">Open Axe Shaper <ArrowRight size={17} /></a>
         </section>
       </main>

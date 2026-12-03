@@ -1878,6 +1878,17 @@ html.marketing-document {
   color: var(--text-primary);
 }
 
+.marketing-page ::selection {
+  background: rgba(56, 189, 248, 0.26);
+  color: #f0f4f8;
+}
+
+.marketing-page a:focus-visible,
+.marketing-page button:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 3px;
+}
+
 /*
  * The bench lamp. Deliberately not gold: gold means "this is the current one"
  * everywhere else in this product, and a 760px wash of it was the largest gold
@@ -1976,118 +1987,13 @@ html.marketing-document {
   border-color: rgba(255, 255, 255, 0.18);
 }
 
-.marketing-hero {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  align-items: center;
-  gap: clamp(40px, 6vw, 90px);
-  width: min(1240px, calc(100% - 56px));
-  min-height: 710px;
-  margin: 0 auto;
-  padding: 70px 0 80px;
-}
 
-.hero-copy {
-  position: relative;
-  z-index: 3;
-  /* Top of the row rather than centred: the title rises out of the way, and the
-     lede below it gets the height to wrap narrow, over the dark side of the
-     backdrop instead of the guitar body. */
-  align-self: start;
-  padding-top: clamp(8px, 3vh, 36px);
-}
-
-/*
- * The rendered guitar behind the hero - the same custom S-style the plan on the
- * right draws, built. The render keeps its body on the left of the frame,
- * which is where the headline sits, so the image is sized to the hero's height
- * and pinned right: the body lands in the gap between copy and sheet, the neck
- * runs up behind the sheet. Its own edges are masked out (a hard image edge
- * reads as a seam against the page), and ::after darkens the copy side so the
- * text never sits on bright wood or the white pickguard.
- */
-.hero-backdrop {
-  /* The hero's own content box, so the art tracks the copy and the sheet
-     rather than the viewport edge - at 1920px a viewport-pinned image slid
-     under the sheet, at 1280px under the lede. */
-  --hero-inner: min(1240px, 100vw - 56px);
-  --hero-gutter: calc((100vw - var(--hero-inner)) / 2);
-  position: absolute;
-  z-index: -1;
-  top: -72px;
-  bottom: 0;
-  left: 50%;
-  width: 100vw;
-  overflow: hidden;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.hero-backdrop::before,
-.hero-backdrop::after {
-  content: '';
-  position: absolute;
-}
-
-.hero-backdrop::before {
-  right: calc(var(--hero-gutter) - var(--hero-inner) * 0.05);
-  bottom: 7%;
-  width: calc(var(--hero-inner) * 0.85);
-  aspect-ratio: 1844 / 1314;
-  /* The tint is a layer of this element, not of ::after, so the mask clips it
-     to the image - on ::after it would also blue the empty page around it. */
-  background:
-    linear-gradient(var(--hero-art-tint, rgba(9, 16, 38, 0.32)), var(--hero-art-tint, rgba(9, 16, 38, 0.32))),
-    image-set(
-      url('/photos/hero-guitar-nebula-1000.webp') 1x,
-      url('/photos/hero-guitar-nebula-1844.webp') 2x
-    ) center / cover no-repeat;
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, #000 32%, #000 86%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent 0%, #000 32%, #000 86%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
-  mask-composite: intersect;
-  /* Knocked back on the wide layout, where the guitar sits beside the copy
-     rather than under a scrim and otherwise outshouts the headline and the
-     plan. Mobile's vertical scrim already does this, so it resets there. */
-  filter: brightness(var(--hero-art-brightness, 0.66)) saturate(var(--hero-art-saturate, 0.7));
-}
-
-.hero-backdrop::after {
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    #0f1117 0,
-    rgba(15, 17, 23, 0.94) calc(var(--hero-gutter) + var(--hero-inner) * 0.2),
-    rgba(15, 17, 23, 0.6) calc(var(--hero-gutter) + var(--hero-inner) * 0.34),
-    rgba(15, 17, 23, 0) calc(var(--hero-gutter) + var(--hero-inner) * 0.46)
-  );
-}
-
-/*
- * Two sentences, two lines - which needs the type to be small enough that
- * "Shape the body." actually fits on one. At the old 6.5vw in a 473px column it
- * set as four ragged lines at every width, and the hard <br/> never landed.
- * text-wrap: balance keeps the break honest if the copy ever changes.
- */
-.hero-copy h1 {
-  max-width: 15ch;
-  font-size: clamp(3rem, 4.6vw, 4.4rem);
-  line-height: 1.02;
-  letter-spacing: -0.04em;
-  text-wrap: balance;
-}
 
 .hero-lede {
-  max-width: min(58ch, 75%);
-  margin-top: 28px;
+  max-width: 48ch;
+  margin-top: 24px;
   color: var(--text-secondary);
-  font-size: clamp(1rem, 1.4vw, 1.14rem);
+  font-size: clamp(0.98rem, 1.3vw, 1.12rem);
   line-height: 1.65;
 }
 
@@ -2096,7 +2002,7 @@ html.marketing-document {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 30px;
+  margin-top: 28px;
 }
 
 .marketing-button {
@@ -2145,224 +2051,725 @@ html.marketing-document {
   gap: 7px;
   margin-top: 16px;
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
 }
 
-.blueprint-stage {
-  position: relative;
-  --sheet-height: clamp(430px, 62vh, 640px);
-  justify-self: end;
-  width: calc(var(--sheet-height) * 433.55 / 718.71);
-  max-width: 100%;
-  margin: 0;
-  perspective: 1400px;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.marketing-button.glass {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(10, 12, 18, 0.5);
+  color: var(--text-primary);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.marketing-button.glass:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(10, 12, 18, 0.7);
+}
+
+.marketing-button.glass[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.8;
+  transform: none;
+}
+
+.marketing-button.ghost {
+  border-color: var(--panel-border);
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.marketing-button.ghost:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.marketing-button small {
+  color: var(--text-secondary);
+  font: 400 0.68rem var(--font-mono);
 }
 
 /*
- * The sheet matches the plan's own proportions (433.55 x 718.71mm) so the
- * drawing fills the paper instead of floating in blank margin. That plus the
- * plan's own thickened line weights is what keeps a physical 1.2mm outline
- * above 1 CSS px at this size; a squarer box would shrink the drawing to pay
- * for margin it does not need.
+ * The home page opens on the guitar, not on a layout. The render is the whole
+ * first viewport: the body lower left, the neck reaching for the top right
+ * corner, and the copy set into the dark sky under the neck. The scrims are
+ * for legibility of the copy and nav over a photograph, not ambience.
  */
-.blueprint-sheet {
-  position: relative;
-  width: 100%;
-  height: var(--sheet-height);
-  overflow: hidden;
-  border: 1px solid rgba(17, 18, 22, 0.35);
-  background: var(--paper-plan);
-  box-shadow: 0 28px 50px -18px rgba(0, 0, 0, 0.75), 0 2px 8px rgba(0, 0, 0, 0.45);
-  transform: rotate(2.2deg);
-  transform-origin: 55% 70%;
-  animation: settle-plan 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+.marketing-home::before {
+  display: none;
 }
 
-.blueprint-sheet::after {
+.marketing-nav.over-stage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.stage-hero {
+  --rail: max(28px, calc((100vw - 1240px) / 2));
+  position: relative;
+  display: grid;
+  min-height: max(660px, min(100svh, 1040px));
+  overflow: hidden;
+  isolation: isolate;
+  background: #05060a;
+}
+
+.stage-hero-render {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: -2;
+  width: min(76vw, calc(100svh * 1.36), 1500px);
+  height: auto;
+  aspect-ratio: 1844 / 1314;
+  transform: translateY(-50%);
+  -webkit-mask-image:
+    linear-gradient(to right, #000 74%, transparent 99%),
+    linear-gradient(to bottom, transparent 0%, #000 9%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, #000 74%, transparent 99%),
+    linear-gradient(to bottom, transparent 0%, #000 9%, #000 86%, transparent 100%);
+  mask-composite: intersect;
+  animation: stage-arrive 1800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.stage-hero::after {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
   pointer-events: none;
-  background: linear-gradient(108deg, rgba(255, 255, 255, 0.2), transparent 34%, rgba(28, 20, 8, 0.05));
+  background:
+    linear-gradient(to top, var(--bg-primary) 0%, rgba(15, 17, 23, 0) 18%),
+    linear-gradient(to bottom, rgba(5, 6, 10, 0.72) 0%, rgba(5, 6, 10, 0) 15%),
+    linear-gradient(to left, rgba(5, 6, 10, 0.7) 0%, rgba(5, 6, 10, 0) 40%);
 }
 
-.blueprint-sheet img {
+@keyframes stage-arrive {
+  from { transform: translate(-2.5%, -47%) scale(1.06); filter: brightness(0.5) saturate(0.8); }
+  to { transform: translateY(-50%); filter: none; }
+}
+
+.stage-hero-copy {
+  align-self: end;
+  justify-self: end;
+  width: min(540px, 38vw);
+  margin-right: var(--rail);
+  padding: 140px 0 clamp(72px, 12vh, 136px);
+  animation: stage-copy 1100ms 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes stage-copy {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+.stage-hero-copy h1 {
+  color: rgba(240, 244, 248, 0.66);
+  text-shadow: 0 2px 28px rgba(5, 6, 10, 0.55);
+  font-size: clamp(3rem, 5.4vw, 5.6rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.stage-hero-copy h1 span {
   display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  padding: 16px 18px;
+  color: var(--text-primary);
 }
 
-/*
- * The tab is a paper label clipped to the drawing, counter-rotated against the
- * sheet's +2.2deg so it reads as a separate object rather than a sticker.
- * Its border was gold; gold means "current", and a decorative trim was spending
- * the one signal this product cannot afford to dilute.
- */
-.sheet-tab {
+.stage-hero-copy .hero-lede {
+  max-width: 46ch;
+  margin-top: 26px;
+  color: #b8c4d3;
+}
+
+.stage-hero-copy .hero-note {
+  color: #a3b0c2;
+}
+
+.spin-error {
+  flex-basis: 100%;
+  color: #b8c4d3;
+  font-size: 0.78rem;
+}
+
+.spin-error a {
+  color: var(--text-primary);
+}
+
+.stage-hero-caption {
   position: absolute;
-  top: -14px;
-  left: -20px;
-  z-index: 3;
+  bottom: clamp(28px, 4.5vh, 44px);
+  left: var(--rail);
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 9px 13px 8px;
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius-sm);
-  background: #1b1f2a;
-  box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.9);
-  color: var(--text-secondary);
-  font-size: 0.72rem;
-  transform: rotate(-3.5deg);
-}
-
-.sheet-tab span:first-child {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-/* The scale is a measured quantity, so it is mono. The template name is not. */
-.sheet-tab span:last-child {
-  font: 0.68rem var(--font-mono);
-}
-
-.sheet-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.sheet-action {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 9px 12px;
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-  font-size: 0.79rem;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background 160ms ease-out, border-color 160ms ease-out;
-}
-
-.sheet-action:hover {
-  border-color: rgba(255, 255, 255, 0.2);
-  background: var(--bg-hover);
-}
-
-.sheet-action svg {
-  flex: none;
-  color: var(--text-secondary);
-}
-
-.sheet-action small {
-  margin-left: auto;
-  color: var(--text-secondary);
-  font: 0.68rem var(--font-mono);
-  font-weight: 400;
-}
-
-/*
- * Anchored to the sheet's lower-left, over the calibration square it describes.
- * It used to sit at the stage's bottom-right, ~380px from the square it named.
- */
-.bench-callout {
-  position: absolute;
-  z-index: 4;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  max-width: 260px;
-  padding: 11px 13px;
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius-sm);
-  background: rgba(22, 25, 34, 0.95);
-  backdrop-filter: blur(8px);
-  box-shadow: var(--shadow-lg);
-  color: var(--text-secondary);
-}
-
-.bench-callout > svg {
-  flex: none;
-  margin-top: 1px;
-}
-
-.bench-callout span {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  color: var(--text-secondary);
+  color: #a3b0c2;
   font-size: 0.74rem;
   line-height: 1.45;
 }
 
-.bench-callout strong {
+.stage-hero-caption span:first-child {
   color: var(--text-primary);
-  font: 0.78rem var(--font-mono);
+  font-weight: 600;
 }
 
-.callout-scale {
-  left: -226px;
-  bottom: 153px;
-  width: 240px;
+.stage-hero-caption .mono {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
 }
 
-@keyframes settle-plan {
-  from { transform: translateY(22px) rotate(4.2deg); filter: blur(3px); }
-  to { transform: translateY(0) rotate(2.6deg); filter: blur(0); }
+/* Wraps only at the separators, never inside a measurement. */
+.stage-hero-caption .mono span {
+  white-space: nowrap;
 }
 
-.proof-strip {
+/*
+ * Same guitar, two truths. A tall section whose inner stage pins to the
+ * viewport while scroll progress drives PlanReveal: the camera closes from
+ * the whole instrument onto the body, the plan draws itself over the render,
+ * then the measurements land. Strokes are in plan millimetres, like the file.
+ */
+.plan-reveal {
   position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  width: min(1240px, calc(100% - 56px));
-  margin: 0 auto;
+  height: 330vh;
   border-top: 1px solid var(--panel-border);
-  border-bottom: 1px solid var(--panel-border);
 }
 
-.proof-strip > div {
+.plan-reveal-pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+  width: min(1240px, calc(100% - 56px));
+  height: 100svh;
+  margin: 0 auto;
+}
+
+.plan-reveal-steps {
+  display: grid;
+  gap: clamp(22px, 3.4vh, 36px);
+  list-style: none;
+}
+
+.plan-reveal-steps li {
+  --step-head: #6b7686;
+  --step-body: #7f8a99;
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Past and coming captions stay readable, only quieter: body #7f8a99 is 5.3:1 on the ground, heading #6b7686 4.1:1 at large size. */
+.plan-reveal-steps li.is-current {
+  --step-head: var(--text-primary);
+  --step-body: var(--text-secondary);
+}
+
+.plan-reveal-steps h3 {
+  color: var(--step-head);
+  transition: color 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.plan-reveal-steps li p {
+  color: var(--step-body);
+  transition: color 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.plan-reveal-steps h3 {
+  max-width: 17ch;
+  font-size: clamp(1.5rem, 2.5vw, 2.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+.plan-reveal-steps p {
+  max-width: 44ch;
+  margin-top: 10px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.plan-reveal-actions {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  min-height: 82px;
-  padding: 24px;
-  border-right: 1px solid var(--panel-border);
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(26px, 4.5vh, 44px);
 }
 
-.proof-strip > div:last-child {
-  border-right: 0;
+.plan-reveal-stage {
+  position: relative;
+  height: min(90svh, 940px);
 }
 
-.proof-value {
+.plan-reveal-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.plan-reveal-lines [data-part] {
+  fill: none;
+  stroke: rgba(240, 244, 248, 0.78);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.plan-reveal-lines [pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.plan-reveal-lines [data-part='body-line'] {
+  stroke: var(--text-primary);
+  stroke-width: 1.5;
+}
+
+.plan-reveal-lines [data-part='edge-inset'] {
+  stroke: rgba(240, 244, 248, 0.34);
+  stroke-dasharray: 5.5 2.4;
+}
+
+.plan-reveal-lines [data-part='pickguard'] {
+  stroke: rgba(240, 244, 248, 0.5);
+}
+
+.plan-reveal-lines [data-part='pickup-rout'],
+.plan-reveal-lines [data-part='front-route'] {
+  stroke: #5eead4;
+  stroke-width: 1.1;
+}
+
+.plan-reveal-lines [data-part='back-route'] {
+  stroke: #d8b4fe;
+  stroke-dasharray: 2.8 1.8;
+}
+
+.plan-reveal-lines [data-part='bridge-rout'] {
+  stroke: #7dd3fc;
+  stroke-width: 1.1;
+}
+
+.plan-reveal-lines [data-part='center-axis'] {
+  stroke: rgba(240, 244, 248, 0.22);
+  stroke-dasharray: 7 5;
+}
+
+/* The one gold line on the page: the saddle, which the scale length decides. */
+.plan-reveal-lines [data-part='scale-line'] {
+  stroke: var(--accent-gold);
+  stroke-width: 1;
+  stroke-dasharray: 7 4;
+}
+
+.plan-reveal-lines [data-part^='control'],
+.plan-reveal-lines [data-part='hardware'] {
+  stroke: #cbd5e1;
+  stroke-width: 0.8;
+}
+
+.plan-callout {
+  --lead: 44px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: max-content;
+  max-width: calc(var(--lead) + 200px);
+  padding-left: calc(var(--lead) + 10px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.plan-callout::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--lead);
+  border-top: 1px solid rgba(240, 244, 248, 0.45);
+}
+
+.plan-callout::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 3px);
+  left: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  box-shadow: 0 0 0 3px var(--bg-primary);
+}
+
+.plan-reveal.is-narrow .plan-callout {
+  display: none;
+}
+
+.plan-figures {
+  display: none;
+}
+
+.plan-reveal.is-narrow.is-measured .plan-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  margin-top: 10px;
+  opacity: var(--callouts, 0);
+}
+
+/* On a narrow stage the figures stand in for the measuring step's paragraph,
+   so they cost the drawing no height before they arrive. */
+.plan-reveal.is-narrow.is-measured .plan-reveal-steps li.is-current p {
+  display: none;
+}
+
+.plan-figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1px;
+  padding-top: 6px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.plan-figures dd {
+  margin: 0;
   color: var(--text-primary);
-  font: 600 1.15rem var(--font-mono);
+  font: 500 0.78rem var(--font-mono);
 }
 
-.proof-strip div > span:last-child {
+.plan-figures dt {
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.plan-figures .truth {
+  grid-column: 1 / -1;
+  border-top-color: rgba(209, 165, 61, 0.55);
+}
+
+.plan-figures .truth dd {
+  color: var(--accent-gold);
+}
+
+.plan-callout strong {
+  color: var(--text-primary);
+  font: 500 0.8rem var(--font-mono);
+}
+
+.plan-callout span {
   color: var(--text-secondary);
   font-size: 0.72rem;
+  line-height: 1.35;
 }
 
-.linked-section {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(48px, 6vw, 88px);
-  width: min(1120px, calc(100% - 56px));
-  margin: 0 auto;
+.plan-callout.truth strong {
+  color: var(--accent-gold);
+}
+
+.plan-callout.truth::before {
+  border-top-color: rgba(209, 165, 61, 0.7);
+}
+
+.plan-callout.truth::after {
+  background: var(--accent-gold);
+}
+
+.plan-reveal.is-static {
+  height: auto;
   padding: var(--section-pad) 0;
 }
 
-.linked-copy h2,
+.plan-reveal.is-static .plan-reveal-pin {
+  position: static;
+  height: auto;
+}
+
+.plan-reveal.is-static .plan-reveal-steps li {
+  --step-head: var(--text-primary);
+  --step-body: var(--text-secondary);
+  opacity: 1;
+}
+
+/*
+ * The 3D viewer over the page. Full screen because the viewer owns drags and
+ * the wheel; the bar is the one piece of this page left visible.
+ */
+html.viewer-layer-open {
+  overflow: hidden;
+}
+
+.viewer-layer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.viewer-layer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  animation: viewer-layer-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.viewer-layer::backdrop {
+  background: rgba(5, 6, 10, 0.8);
+}
+
+@keyframes viewer-layer-in {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.viewer-layer-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 12px 8px 20px;
+  border-bottom: 1px solid var(--panel-border);
+  background: var(--bg-primary);
+}
+
+.viewer-layer-bar p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-right: auto;
+  font-size: 0.86rem;
+}
+
+.viewer-layer-bar p span {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
+.viewer-layer-bar a,
+.viewer-layer-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.viewer-layer-bar a:hover,
+.viewer-layer-bar button:hover {
+  background: var(--bg-hover);
+}
+
+.viewer-layer iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 1200px) {
+  .plan-reveal-pin {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  }
+}
+
+@media (max-width: 980px) {
+  .marketing-nav.over-stage {
+    position: relative;
+  }
+
+  .stage-hero {
+    min-height: 0;
+    grid-template-rows: auto auto auto;
+  }
+
+  .stage-hero-render {
+    position: relative;
+    top: auto;
+    z-index: 0;
+    width: 100%;
+    aspect-ratio: 1 / 0.86;
+    object-fit: cover;
+    object-position: 38% 52%;
+    transform: none;
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+    animation-name: stage-arrive-stacked;
+  }
+
+  @keyframes stage-arrive-stacked {
+    from { transform: scale(1.05); filter: brightness(0.5); }
+    to { transform: none; filter: none; }
+  }
+
+  .stage-hero::after {
+    background:
+      linear-gradient(to bottom, rgba(5, 6, 10, 0.75) 0%, rgba(5, 6, 10, 0) 22%);
+    bottom: auto;
+    height: 40%;
+  }
+
+  .stage-hero-copy {
+    position: relative;
+    z-index: 1;
+    grid-row: 3;
+    justify-self: stretch;
+    width: auto;
+    margin: 22px 28px 0;
+    padding: 0 0 56px;
+  }
+
+  .stage-hero-caption {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    z-index: 1;
+    grid-row: 2;
+    margin: 4px 28px 0;
+  }
+
+  .plan-reveal {
+    height: 300vh;
+  }
+
+  .plan-reveal-pin {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 8px;
+    width: calc(100% - 40px);
+    padding: 64px 0 20px;
+  }
+
+  .plan-reveal-stage {
+    grid-row: 1;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .plan-reveal-copy {
+    grid-row: 2;
+  }
+
+  .plan-reveal-steps {
+    display: grid;
+  }
+
+  .plan-reveal-steps li {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 260ms ease-out, visibility 0s linear 260ms;
+  }
+
+  .plan-reveal-steps li.is-current {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 260ms ease-out 120ms, visibility 0s;
+  }
+
+  .plan-reveal-steps h3 {
+    font-size: 1.35rem;
+  }
+
+  .plan-reveal-steps p {
+    font-size: 0.86rem;
+  }
+
+  .plan-reveal-actions {
+    margin-top: 16px;
+  }
+
+  .plan-reveal-actions .marketing-button {
+    flex: 1 1 auto;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 0.78rem;
+  }
+
+
+  .plan-reveal.is-static .plan-reveal-pin {
+    padding: 0;
+  }
+
+  .plan-reveal.is-static .plan-reveal-stage {
+    height: 70vh;
+  }
+
+  .plan-reveal.is-static .plan-reveal-steps li {
+    grid-area: auto;
+  }
+}
+
+@media (max-width: 700px) {
+  .stage-hero-copy {
+    margin: 20px 20px 0;
+  }
+
+  .stage-hero-copy h1 {
+    font-size: clamp(2.5rem, 11vw, 3.4rem);
+  }
+
+  .stage-hero-caption {
+    margin: 4px 20px 0;
+  }
+
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-hero-render,
+  .stage-hero-copy,
+  .viewer-layer[open] {
+    animation: none;
+  }
+
+  .plan-reveal-steps li {
+    transition: none;
+  }
+}
+
 .ipad-copy h2,
 .closing-section h2 {
   max-width: 16ch;
@@ -2372,60 +2779,12 @@ html.marketing-document {
   text-wrap: balance;
 }
 
-.linked-copy p,
 .ipad-copy > p {
-  max-width: 62ch;
+  max-width: 60ch;
   margin-top: 22px;
   color: var(--text-secondary);
   font-size: 0.96rem;
   line-height: 1.7;
-}
-
-.geometry-chain {
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chain-item {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-width: 0;
-  padding: 18px;
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius-md);
-  background: var(--bg-secondary);
-}
-
-.chain-item strong {
-  font-size: 0.92rem;
-}
-
-/* The measured quantity - the only thing here a ruler could check. */
-.chain-item small {
-  margin-top: 6px;
-  color: var(--text-primary);
-  font: 500 0.8rem var(--font-mono);
-}
-
-/* The consequence, in plain language. */
-.chain-item > span {
-  margin-top: 10px;
-  color: var(--text-secondary);
-  font-size: 0.76rem;
-  line-height: 1.4;
-}
-
-.chain-link {
-  display: grid;
-  flex: 0 0 40px;
-  place-items: center;
-  color: var(--text-secondary);
 }
 
 /* The 3D viewer section: a real viewer capture beside the copy. The shot is
@@ -2438,7 +2797,7 @@ html.marketing-document {
   gap: clamp(40px, 5vw, 72px);
   width: min(1120px, calc(100% - 56px));
   margin: 0 auto;
-  padding: 0 0 var(--section-pad);
+  padding: var(--section-pad) 0;
 }
 
 .viewer3d-shot {
@@ -2494,185 +2853,10 @@ html.marketing-document {
   color: var(--text-primary);
 }
 
-.workflow-section {
-  width: min(1120px, calc(100% - 56px));
-  margin: 0 auto;
-  padding: 0 0 var(--section-pad);
-}
-
-/* Gives the three h3s a parent in the heading outline instead of orphaning
-   them under the previous section's h2. */
-.section-heading {
-  margin-bottom: 60px;
-  font-size: clamp(1.9rem, 3vw, 2.6rem);
-  letter-spacing: -0.035em;
-}
-
-.workflow-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 70px;
-}
-
-.workflow-section article {
-  position: relative;
-  z-index: 2;
-}
-
-.workflow-section article > svg {
-  margin-bottom: 70px;
-  color: var(--accent-blue);
-}
-
-.workflow-section h3 {
-  max-width: 240px;
-  font-size: 1.12rem;
-  letter-spacing: -0.02em;
-}
-
-.workflow-section p {
-  margin-top: 11px;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  line-height: 1.65;
-}
-
-.workflow-section code,
 .ipad-copy code,
 .static-page code {
   font-family: var(--font-mono);
   color: var(--text-secondary);
-}
-
-/* Sits in the gap below the 24px icons. At top:72px it ran straight through
-   them, so the connector read as a strikethrough. */
-.workflow-rail {
-  position: absolute;
-  top: 44px;
-  right: 0;
-  left: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  z-index: 1;
-  height: 1px;
-  background: var(--panel-border);
-}
-
-.workflow-rail span {
-  width: 9px;
-  height: 9px;
-  margin-top: -4px;
-  border: 2px solid var(--bg-primary);
-  border-radius: 50%;
-  background: var(--accent-blue);
-}
-
-.workflow-rail span:nth-child(2) { justify-self: center; }
-.workflow-rail span:nth-child(3) { justify-self: end; }
-
-.workbench-section {
-  display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
-  align-items: center;
-  gap: clamp(55px, 9vw, 130px);
-  width: min(1240px, calc(100% - 56px));
-  margin: 0 auto;
-  padding: var(--section-pad) 0;
-}
-
-.workbench-collage {
-  position: relative;
-  min-height: 620px;
-}
-
-.workbench-photo {
-  position: absolute;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: var(--bg-secondary);
-  box-shadow: 0 28px 60px -24px rgba(0, 0, 0, 0.85);
-}
-
-.workbench-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.workbench-photo figcaption {
-  position: absolute;
-  right: 10px;
-  bottom: 8px;
-  padding: 5px 7px;
-  border-radius: var(--radius-sm);
-  background: rgba(15, 17, 23, 0.82);
-  color: var(--text-secondary);
-  font-size: 0.7rem;
-}
-
-.workbench-photo figcaption a {
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.workbench-photo figcaption a:hover {
-  color: #fff;
-}
-
-.workbench-photo-wide {
-  inset: 0 17% 18% 0;
-  border-radius: var(--radius-md);
-  transform: rotate(-2deg);
-}
-
-.workbench-photo-wide figcaption {
-  right: auto;
-  left: 10px;
-}
-
-.workbench-photo-tall {
-  top: 25%;
-  right: 0;
-  bottom: 0;
-  width: 38%;
-  border-radius: var(--radius-md);
-  transform: rotate(3deg);
-}
-
-.workbench-mark {
-  position: absolute;
-  /* Centred on the seam where the two photos overlap (~72% across), which is
-     the mark's job here: bridging the digital artifact and the workshop. Off
-     the seam it reads as a sticker dropped onto one photo. */
-  right: 12%;
-  bottom: 14%;
-  z-index: 3;
-  width: clamp(140px, 16vw, 220px);
-  height: auto;
-  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.55));
-}
-
-.workbench-copy h2 {
-  max-width: 16ch;
-  font-size: clamp(2rem, 3.4vw, 3.2rem);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-.workbench-copy p {
-  max-width: 56ch;
-  margin-top: 22px;
-  color: var(--text-secondary);
-  font-size: 0.96rem;
-  line-height: 1.7;
-}
-
-.workbench-copy .marketing-button {
-  margin-top: 28px;
 }
 
 .ipad-section {
@@ -2761,7 +2945,7 @@ html.marketing-document {
 }
 
 .app-store-badge:focus-visible {
-  outline: 2px solid var(--accent-gold);
+  outline: 2px solid var(--accent-blue);
   outline-offset: 3px;
 }
 
@@ -2793,9 +2977,9 @@ html.marketing-document {
 }
 
 .ipad-hero-copy h1 {
-  max-width: 10ch;
-  font-size: clamp(3.5rem, 6.8vw, 6rem);
-  line-height: 0.94;
+  max-width: 11ch;
+  font-size: clamp(3rem, 5.4vw, 4.9rem);
+  line-height: 0.98;
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
@@ -2890,17 +3074,17 @@ html.marketing-document {
   border-bottom: 1px solid var(--panel-border);
 }
 
-.ipad-features article > span {
-  color: var(--accent-gold);
-  font: 0.72rem var(--font-mono);
+.ipad-features article > svg {
+  color: var(--accent-blue);
 }
 
 .ipad-features h2 {
-  max-width: 11ch;
-  margin-top: 48px;
-  font-size: clamp(1.55rem, 2.4vw, 2.25rem);
-  line-height: 1.05;
+  max-width: 14ch;
+  margin-top: 32px;
+  font-size: clamp(1.5rem, 2.3vw, 2.15rem);
+  line-height: 1.08;
   letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .ipad-features p {
@@ -2921,7 +3105,7 @@ html.marketing-document {
 }
 
 .ipad-privacy-note > svg {
-  color: var(--accent-gold);
+  color: var(--text-primary);
 }
 
 .ipad-privacy-note h2 {
@@ -2946,7 +3130,7 @@ html.marketing-document {
 }
 
 .ipad-privacy-note a:hover {
-  color: var(--accent-gold);
+  color: var(--accent-blue);
 }
 
 .closing-section {
@@ -3054,82 +3238,14 @@ html.marketing-document {
     white-space: nowrap;
   }
 
-  .marketing-hero {
-    grid-template-columns: 1fr;
-    padding-top: 90px;
-  }
-
-  .hero-copy {
-    max-width: 720px;
-    padding-top: 0;
-  }
-
   .hero-lede {
     max-width: 58ch;
   }
 
-  /* One column: the copy stacks over the sheet, so there is no gap beside it
-     for the guitar. It moves up behind the headline instead, dimmed enough
-     that the type stays the brightest thing there, and fades out before the
-     sheet. */
-  .hero-backdrop::before {
-    top: 0;
-    right: auto;
-    bottom: auto;
-    left: 50%;
-    width: max(100%, 720px);
-    transform: translateX(-42%);
-  }
-
-  .hero-backdrop::before {
-    --hero-art-tint: transparent;
-    filter: none;
-  }
-
-  .hero-backdrop::after {
-    background: linear-gradient(
-      180deg,
-      rgba(15, 17, 23, 0.45) 0,
-      rgba(15, 17, 23, 0.78) 240px,
-      #0f1117 620px
-    );
-  }
-
-  .blueprint-stage {
-    justify-self: center;
-    width: min(400px, 100%);
-  }
-
-  .proof-strip {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .proof-strip > div:nth-child(2) {
-    border-right: 0;
-  }
-
-  .proof-strip > div:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--panel-border);
-  }
-
-  .linked-section,
   .viewer3d-section,
-  .workbench-section,
   .ipad-section,
   .ipad-hero {
     grid-template-columns: 1fr;
-  }
-
-  .workbench-section {
-    width: min(1120px, calc(100% - 56px));
-  }
-
-  .workbench-collage {
-    width: min(720px, 100%);
-  }
-
-  .geometry-chain {
-    margin-top: 12px;
   }
 
   .ipad-device {
@@ -3165,12 +3281,7 @@ html.marketing-document {
 
 @media (max-width: 700px) {
   .marketing-nav,
-  .marketing-hero,
-  .proof-strip,
-  .linked-section,
   .viewer3d-section,
-  .workflow-section,
-  .workbench-section,
   .marketing-footer {
     width: min(100% - 32px, 620px);
   }
@@ -3186,7 +3297,7 @@ html.marketing-document {
   }
 
   .ipad-hero-copy h1 {
-    font-size: clamp(3rem, 15vw, 4.5rem);
+    font-size: clamp(2.65rem, 12vw, 3.9rem);
   }
 
   .ipad-hero-device {
@@ -3209,7 +3320,7 @@ html.marketing-document {
   }
 
   .ipad-features h2 {
-    margin-top: 34px;
+    margin-top: 24px;
   }
 
   .ipad-intro,
@@ -3232,17 +3343,8 @@ html.marketing-document {
     padding: 8px 10px;
   }
 
-  .marketing-hero {
-    min-height: auto;
-    padding: 72px 0 55px;
-  }
-
-  .hero-copy h1 {
-    font-size: clamp(3.25rem, 15vw, 4.6rem);
-  }
-
   .hero-lede {
-    margin-top: 22px;
+    margin-top: 20px;
     font-size: 0.96rem;
   }
 
@@ -3255,130 +3357,9 @@ html.marketing-document {
     width: 100%;
   }
 
-  .blueprint-stage {
-    width: min(330px, 100%);
-    margin-top: 26px;
-  }
-
-  .sheet-tab {
-    left: -10px;
-    font-size: 0.68rem;
-  }
-
-  /* The callout stops floating over the sheet and becomes a plain note under
-     the actions, where it has room for the full sentence. */
-  .callout-scale {
-    position: static;
-    width: auto;
-    max-width: none;
-    margin-top: 10px;
-    box-shadow: none;
-  }
-
-  .sheet-actions {
-    flex-direction: column;
-  }
-
-  .proof-strip {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .proof-strip > div {
-    flex-direction: column;
-    gap: 4px;
-    padding: 18px 14px;
-  }
-
-  .linked-section {
-    gap: 48px;
-    padding: 100px 0;
-  }
-
-  .geometry-chain {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .chain-link {
-    flex-basis: 34px;
-    transform: rotate(90deg);
-  }
-
-  .workflow-section {
-    padding-bottom: 100px;
-  }
-
-  .workflow-grid {
-    grid-template-columns: 1fr;
-    gap: 55px;
-  }
-
-  .section-heading {
-    margin-bottom: 44px;
-  }
-
-  .workflow-section article {
-    padding-left: 38px;
-  }
-
-  .workflow-section article > svg {
-    position: absolute;
-    top: 1px;
-    left: 0;
-    margin: 0;
-  }
-
-  .workflow-rail {
-    top: 40px;
-    bottom: 108px;
-    left: 11px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 1px;
-    height: auto;
-  }
-
-  .workflow-rail span {
-    flex: 0 0 9px;
-    margin-top: 0;
-    margin-left: -4px;
-  }
-
-  .workbench-section {
-    gap: 65px;
-    padding: 40px 0 110px;
-  }
-
-  .workbench-collage {
-    min-height: 470px;
-  }
-
-  .workbench-photo-wide {
-    right: 8%;
-    bottom: 22%;
-  }
-
-  .workbench-photo-tall {
-    top: 34%;
-    width: 42%;
-  }
-
-  /* The collage reflows here (wide photo to 92%, tall photo from 58%), so the
-     seam moves to ~75% and the mark follows it. */
-  .workbench-mark {
-    right: 6%;
-    bottom: 16%;
-    width: 130px;
-  }
-
-  .workbench-copy .marketing-button {
-    width: 100%;
-  }
-
   .ipad-section {
     min-height: auto;
-    padding: 90px 16px;
+    padding: 84px 16px;
   }
 
   .ipad-device {
@@ -3391,7 +3372,7 @@ html.marketing-document {
   }
 
   .closing-section {
-    padding: 110px 20px;
+    padding: 96px 20px;
   }
 
   .marketing-footer {
@@ -3422,12 +3403,8 @@ html.marketing-document {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marketing-page {
+  html.marketing-document {
     scroll-behavior: auto;
-  }
-
-  .blueprint-sheet {
-    animation: none;
   }
 
   .marketing-button {

@@ -1,11 +1,8 @@
-# Workshop photography
+# Marketing images
 
-Downloaded from Unsplash and used under the [Unsplash License](https://unsplash.com/license).
-
-- `unfinished-guitar-body.webp` — [Alex Kalligas, N_kSeJWM6xM](https://unsplash.com/photos/N_kSeJWM6xM)
-- `guitar-body-workbench.webp` — [Alex Kalligas, _AL_uONnBTg](https://unsplash.com/photos/_AL_uONnBTg)
-
-Visible attribution links are also included beside the photographs on the marketing page.
+Every image here is our own product output; none needs attribution. The
+Unsplash workshop photographs the page used to carry were retired with the
+December 2026 landing page and removed.
 
 ## Product screenshots
 
@@ -27,10 +24,11 @@ Visible attribution links are also included beside the photographs on the market
   with three pots and an output jack), no attribution needed. Supplied as a
   1844x1314 render in the Space scene; the 1000px copy is a Lanczos resize, and
   both are encoded `cwebp -q 80 -sharp_yuv -m 6`. It sits behind a dark
-  scrim and a mask, so q80 costs nothing visible. `.hero-backdrop::before`
-  declares the 1844 / 1314 ratio, and its offsets assume the body is on the
-  left of the frame and the headstock is top right. A differently framed
-  render needs those offsets measured again.
+  scrim and a mask, so q80 costs nothing visible. `.stage-hero-render`
+  declares the 1844 / 1314 ratio and anchors it to the left of the first
+  viewport with the copy set into the sky under the neck, so it assumes the
+  body is lower left and the headstock top right. A differently framed render
+  needs the copy column checked for collisions at 1024, 1440 and 1920 wide.
 
 - `viewer3d-p-bass-koli.webp` — our own capture of the pinned 3D viewer
   (v0.1.30), no attribution needed. The P-Style Bass blueprint, unedited,
@@ -41,3 +39,19 @@ Visible attribution links are also included beside the photographs on the market
   the shot on purpose; `.viewer3d-shot` shows it whole, so a replacement can
   be any ratio as long as the `width`/`height` attributes in
   `MarketingSite.tsx` are updated to match.
+
+- `s-style-front-3d.webp` - our own capture of the pinned 3D viewer
+  (v0.1.32), the same custom S-style from the viewer's **Front** camera in the
+  Studio scene, cut out on transparency for the landing page's render-to-plan
+  sequence (`PlanReveal`). Captured with
+  `scripts/capture-marketing-front-render.mjs` at device scale 3, then cut out
+  and cropped: `magick front.png -crop 730x2090+1285+430` for the instrument,
+  a mask from `-fuzz 4% -opaque` on the scene's flat `srgb(19,21,24)`, eroded
+  1px and blurred 0.8px, and `cwebp -q 86 -alpha_q 90 -sharp_yuv -m 6`.
+
+  It is **placed in plan millimetres, not pixels**: `FRONT_RENDER_MM` in
+  `src/utils/planReveal.ts`. The render's body silhouette measured 698 x 976
+  px against the plan's `.body-line` 335.99 x 470.49 mm, 2.076 px/mm both
+  ways, so the Front camera's perspective error is under 0.2% and the plan's
+  outline lands on the rendered body. Recapturing it, or changing the plan's
+  body, means measuring both again and moving `FRONT_RENDER_MM` with them.

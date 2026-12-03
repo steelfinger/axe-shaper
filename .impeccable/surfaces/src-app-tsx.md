@@ -2,15 +2,25 @@
 version: 1
 slug: "src-app-tsx"
 primary_target: "src/App.tsx"
-related_targets: ["src/components/MarketingSite.tsx","src/components/WelcomeModal.tsx","src/components/AboutModal.tsx","src/components/Header.tsx"]
+related_targets: ["src/components/MarketingSite.tsx","src/components/PlanReveal.tsx","src/components/SpinViewer.tsx","src/components/WelcomeModal.tsx","src/components/AboutModal.tsx","src/components/Header.tsx"]
 ---
 
-Scope: Public marketing home at `/`, supporting trust pages, and first-run/help additions inside `/app`. Visitor mode is Persuade on public routes and Operate in the editor.
+Scope: Public marketing home at `/`, dedicated iPad showcase at `/ipad`, supporting trust pages (`/privacy`, `/support`), and first-run/help surfaces inside `/app`. Visitor mode is Persuade on public routes and Operate in the editor.
 
-Audience/job/action: Hobbyist luthiers evaluating whether Axe Shaper can produce a buildable, true-scale body plan. They should understand the linked geometry promise, inspect a real output artifact, then open the free browser editor. A secondary audience can register interest in the native iPad app.
+Audience/job/action: Electric guitar and bass players, dreamers, and curious tinkerers who want to imagine and design a custom instrument and see it look real in 3D without needing a woodworking shop. Secondary audience: hobbyist luthiers who also want a 1:1 printable plan. They should feel the joy of inventing a guitar that does not exist yet, see real 3D output, understand that real underlying geometry is why imagined guitars look authentic (and buildable), then try the free web editor or buy Axe Shaper for iPad.
 
-Proof/content: Lead with the app's own S-style `.axe.svg` output and its calibration square; explain linked scale, bridge, neck, and hardware math without unsupported claims. Use the real split guitar/axe mark as the identity signature, and credited documentary workshop photography to show the plan-to-wood handoff. Show web and iPad as sibling workbenches joined by the portable file format. GitHub is the public evidence for the open-source web app.
+Proof/content: Real Axe Shaper output only: the flame-maple custom S-style in the Space scene (hero), the same S-style from the viewer's Front camera aligned to its own plan (`PlanReveal`), the real P-style bass Koli viewer capture, the shipping iPad screenshot, and the downloadable `.axe.svg`. The live pinned viewer itself, loaded with that S-style, behind "Spin it in 3D". No stock photography.
 
-Direction: The printable plan is the hero and the page behaves like a blueprint drawer opened on a dark luthier's bench. A bright, measured sheet dominates the first viewport while compact bench labels explain why it can be trusted. The path is artifact → linked geometry → portable workflow → iPad interest → browser editor.
+## Direction contract
 
-Constraints: Preserve the established Night Bench palette and editor behavior. Gold means current/truth, not decoration. Public pages must be responsive and indexable; the editor remains desktop-oriented. No fabricated customers, builds, release dates, or App Store availability. The initial iPad-interest action may use email until a list provider is configured. Public design permalinks/gallery are explicitly deferred to the sharing phase.
+THESIS: The 3D guitar and its true-scale plan are the same object; the page proves it by turning one into the other. Refuses the split hero with an image card, stat tiles and same-size feature cards.
+
+OWN-WORLD: Night Bench: `#05060a`/`#0f1117` void, fog `#f0f4f8` type, hairline `rgba(255,255,255,0.08)` rules, slate controls, JetBrains Mono only for measured numbers, plan linework in fog with teal routes, blue bridge and lavender back routes, and antique gold spent once: the saddle line and its callout.
+
+STORY: See a guitar that does not exist floating in space → spin the real thing in the viewer → scroll and watch the render become its own drawing, measured to the millimetre → stage any design in a scene and share it → take it to iPad → open the editor.
+
+FIRST VIEWPORT: Full-bleed render, body lower left, neck reaching top right, masked into the void. Copy set into the sky under the neck at the right rail: two-tone headline (muted "Imagine a guitar.", fog "See it like it's real."), lede, fog-white "Design in your browser" primary, glass "Spin it in 3D" opening the live viewer full screen. Caption lower left with the mono spec. Stacks image-over-copy below 980px.
+
+FORM: Signature interaction: pinned scroll sequence, camera closes from instrument to body while the plan draws itself line by line over the render, then four mono callouts land in a column (gold for the saddle). Motion: one hero arrival, then scroll-driven only. seed: none (roll skipped: a precise, user-pinned brief inside the established Night Bench world, which new-work section 3 shapes directly without concept-seed)
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

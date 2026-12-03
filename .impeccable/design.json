@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-08-18T09:00:00.000Z",
+  "generatedAt": "2026-12-03T12:00:00.000Z",
   "title": "Design System: Axe Shaper",
   "extensions": {
     "colorMeta": {
@@ -64,6 +64,21 @@
           "#f0f4f8"
         ]
       },
+      "void-deep": {
+        "role": "neutral",
+        "displayName": "Deep Void",
+        "canonical": "#05060a",
+        "tonalRamp": [
+          "#05060a",
+          "#0b0c10",
+          "#0f1117",
+          "#161922",
+          "#1e2230",
+          "#282d3f",
+          "#64748b",
+          "#94a3b8"
+        ]
+      },
       "panel-bg": {
         "role": "neutral",
         "displayName": "Panel Glass",
@@ -117,6 +132,36 @@
           "#64748b",
           "#94a3b8",
           "#f0f4f8"
+        ]
+      },
+      "text-on-image": {
+        "role": "neutral",
+        "displayName": "Lit Ash",
+        "canonical": "#b8c4d3",
+        "tonalRamp": [
+          "#1e2530",
+          "#334050",
+          "#4b5a6c",
+          "#64748a",
+          "#7e8ea3",
+          "#9aa9bc",
+          "#b8c4d3",
+          "#dbe3ec"
+        ]
+      },
+      "text-on-image-muted": {
+        "role": "neutral",
+        "displayName": "Lit Slate",
+        "canonical": "#a3b0c2",
+        "tonalRamp": [
+          "#1b222c",
+          "#2f3a48",
+          "#465365",
+          "#5e6c80",
+          "#78879b",
+          "#a3b0c2",
+          "#c2ccd8",
+          "#e1e6ed"
         ]
       },
       "accent-gold": {
@@ -194,6 +239,71 @@
           "#e9d5ff"
         ]
       },
+      "route-front-screen": {
+        "role": "secondary",
+        "displayName": "Route Teal",
+        "canonical": "#5eead4",
+        "tonalRamp": [
+          "#134e4a",
+          "#115e59",
+          "#0f766e",
+          "#14b8a6",
+          "#2dd4bf",
+          "#5eead4",
+          "#99f6e4",
+          "#ccfbf1"
+        ]
+      },
+      "route-front-print": {
+        "role": "secondary",
+        "displayName": "Route Teal Print Fill",
+        "canonical": "#ccfbf1"
+      },
+      "route-back-screen": {
+        "role": "tertiary",
+        "displayName": "Route Lavender",
+        "canonical": "#d8b4fe",
+        "tonalRamp": [
+          "#3b0764",
+          "#581c87",
+          "#7e22ce",
+          "#9333ea",
+          "#a855f7",
+          "#c084fc",
+          "#d8b4fe",
+          "#f3e8ff"
+        ]
+      },
+      "route-back-print": {
+        "role": "tertiary",
+        "displayName": "Route Lavender Print Fill",
+        "canonical": "#f3e8ff"
+      },
+      "route-neck-screen": {
+        "role": "neutral",
+        "displayName": "Pocket Slate",
+        "canonical": "#cbd5e1"
+      },
+      "route-neck-print": {
+        "role": "neutral",
+        "displayName": "Pocket Print Fill",
+        "canonical": "#e5e7eb"
+      },
+      "route-bridge-screen": {
+        "role": "secondary",
+        "displayName": "Bridge Sky",
+        "canonical": "#7dd3fc",
+        "tonalRamp": [
+          "#0c4a6e",
+          "#075985",
+          "#0369a1",
+          "#0284c7",
+          "#0ea5e9",
+          "#38bdf8",
+          "#7dd3fc",
+          "#e0f2fe"
+        ]
+      },
       "paper-plan": {
         "role": "neutral",
         "displayName": "Plan Paper",
@@ -240,11 +350,19 @@
       },
       "mono": {
         "displayName": "Numeric / Mono",
-        "purpose": "Any physical or numeric readout: zoom %, scale bar, coordinates."
+        "purpose": "Any physical or numeric readout: zoom %, scale bar, coordinates, plan callout values, a render's spec line, file sizes."
       },
       "marketing-display": {
         "displayName": "Marketing Display",
-        "purpose": "Public-page thesis statements only; technical sans at physical scale."
+        "purpose": "The public hero statement only; technical sans at physical scale, optionally two-tone (setup in fog at 66%, payoff in full fog)."
+      },
+      "marketing-headline": {
+        "displayName": "Marketing Headline",
+        "purpose": "Public section headings, max 16ch, balanced wrap."
+      },
+      "marketing-step": {
+        "displayName": "Marketing Step",
+        "purpose": "Scroll-sequence captions in the plan reveal, max 17ch; 1.35rem when stacked."
       }
     },
     "shadows": [
@@ -266,9 +384,34 @@
         "purpose": "Default transition for buttons, tabs, template cards, focus states."
       },
       {
-        "name": "settle-plan",
-        "value": "900ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "The one authored public-site motion: the real plan settles onto the bench."
+        "name": "marketing-button",
+        "value": "background 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out",
+        "purpose": "Public CTA hover: a 1px lift and a tone step."
+      },
+      {
+        "name": "stage-arrive",
+        "value": "1800ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The one hero arrival: the render settles from 1.06 scale and half brightness. Removed under reduced motion."
+      },
+      {
+        "name": "stage-copy",
+        "value": "1100ms 280ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Hero copy rises 18px into place just after the render. Removed under reduced motion."
+      },
+      {
+        "name": "step-caption",
+        "value": "420ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Plan reveal caption emphasis changes (colour); 260ms ease-out cross-fade when stacked."
+      },
+      {
+        "name": "viewer-layer-in",
+        "value": "420ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Full-screen viewer dialog fades in from 0.985 scale."
+      },
+      {
+        "name": "scroll-driven",
+        "value": "scroll progress",
+        "purpose": "After the hero arrival all public motion is driven by scroll position (plan reveal camera, draw-on, callouts), never by time."
       }
     ],
     "breakpoints": [
@@ -278,20 +421,30 @@
         "purpose": "The editor remains a fixed 320px / 1fr / 300px desktop tool."
       },
       {
+        "name": "plan-reveal-ratio",
+        "value": "1200px",
+        "purpose": "Plan reveal columns shift from 0.82fr/1.18fr to 0.7fr/1.3fr."
+      },
+      {
         "name": "marketing-stack",
         "value": "980px",
-        "purpose": "Public two-column compositions stack."
+        "purpose": "Public two-column compositions stack; the hero stacks render, caption, copy; the plan reveal puts the drawing over a single current caption."
       },
       {
         "name": "marketing-mobile",
         "value": "700px",
         "purpose": "Public flows and actions become single-column."
+      },
+      {
+        "name": "plan-stage-narrow",
+        "value": "540px (stage width)",
+        "purpose": "The plan reveal frames the body alone and its callouts become a figure list in the measuring step."
       }
     ]
   },
   "components": [
     {
-      "name": "Button \u2014 Default",
+      "name": "Button — Default",
       "kind": "button",
       "refersTo": "button-ghost",
       "description": "The neutral base every other button variant builds on; used for toolbar actions like Undo/Redo/Open/Reset.",
@@ -299,7 +452,7 @@
       "css": ".ds-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 0.85rem; font-weight: 500; border-radius: 6px; border: 1px solid var(--panel-border); background: var(--bg-tertiary); color: var(--text-primary); cursor: pointer; transition: all 0.15s ease; } .ds-btn:hover { background: var(--bg-hover); border-color: rgba(255,255,255,0.2); } .ds-btn:disabled { opacity: 0.4; cursor: not-allowed; }"
     },
     {
-      "name": "Button \u2014 Primary",
+      "name": "Button — Primary",
       "kind": "button",
       "refersTo": "button-primary",
       "description": "The active state of a segmented toggle (MM/IN, Vertical/Horizontal), not a standalone CTA.",
@@ -307,15 +460,15 @@
       "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; border-radius: 6px; border: 1px solid #3b82f6; background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; cursor: pointer; transition: all 0.15s ease; } .ds-btn-primary:hover { background: linear-gradient(135deg, #1d4ed8, #1e40af); }"
     },
     {
-      "name": "Button \u2014 Accent (Save)",
+      "name": "Button — Accent (Save)",
       "kind": "button",
       "refersTo": "button-accent",
-      "description": "Reserved for the header's Save action \u2014 the only green button in the app.",
+      "description": "Reserved for the header's Save action — the only green button in the app.",
       "html": "<button class=\"ds-btn ds-btn-accent\">Save</button>",
       "css": ".ds-btn-accent { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; font-size: 0.85rem; font-weight: 600; border-radius: 6px; border: 1px solid var(--accent-green); background: linear-gradient(135deg, #059669, #047857); color: #fff; cursor: pointer; transition: all 0.15s ease; } .ds-btn-accent:hover { background: linear-gradient(135deg, #047857, #065f46); }"
     },
     {
-      "name": "Card \u2014 Panel Section",
+      "name": "Card — Panel Section",
       "kind": "card",
       "refersTo": "panel-section",
       "description": "Standard docked-panel card: flat, bordered, no shadow.",
@@ -323,7 +476,7 @@
       "css": ".ds-card { background: var(--bg-tertiary); border: 1px solid var(--panel-border); border-radius: 10px; padding: 14px; } .ds-card-title { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 12px; } .ds-card-body { font-size: 0.85rem; color: var(--text-primary); }"
     },
     {
-      "name": "Card \u2014 Template (selectable)",
+      "name": "Card — Template (selectable)",
       "kind": "card",
       "refersTo": "panel-section",
       "description": "A selectable list card; gold border + tint marks the active template, the same gold language as the active sidebar tab.",
@@ -331,7 +484,7 @@
       "css": ".ds-template-card { padding: 12px; border-radius: 6px; background: var(--bg-primary); border: 1px solid var(--panel-border); margin-bottom: 10px; cursor: pointer; transition: all 0.15s ease; } .ds-template-card--active { background: rgba(209, 165, 61, 0.12); border-color: var(--accent-gold); } .ds-template-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; } .ds-template-name { font-weight: 600; font-size: 0.9rem; color: var(--text-primary); } .ds-template-tag { font-size: 0.7rem; color: var(--text-muted); background: var(--bg-tertiary); padding: 2px 6px; border-radius: 4px; } .ds-template-desc { font-size: 0.78rem; color: var(--text-secondary); margin: 0; }"
     },
     {
-      "name": "Input \u2014 Text Field",
+      "name": "Input — Text Field",
       "kind": "input",
       "refersTo": "form-input",
       "description": "Reads as an inset well (one tone darker than its panel) with a blue focus border.",
@@ -339,7 +492,7 @@
       "css": ".ds-input { width: 100%; padding: 8px 12px; background: var(--bg-primary); border: 1px solid var(--panel-border); border-radius: 6px; color: var(--text-primary); font-family: 'Inter', system-ui, sans-serif; font-size: 0.85rem; outline: none; transition: border-color 0.15s ease; } .ds-input:focus { border-color: var(--accent-blue); }"
     },
     {
-      "name": "Navigation \u2014 Sidebar Tabs",
+      "name": "Navigation — Sidebar Tabs",
       "kind": "nav",
       "refersTo": "sidebar-tabs",
       "description": "Equal-width tab row; active tab switches to gold text + underline + faint tint.",
@@ -347,7 +500,7 @@
       "css": ".ds-tabs { display: flex; border-bottom: 1px solid var(--panel-border); background: rgba(0,0,0,0.2); } .ds-tab { flex: 1; min-width: 0; padding: 12px 4px; font-size: 0.75rem; font-weight: 500; text-align: center; color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s ease; } .ds-tab--active { color: var(--accent-gold); border-bottom-color: var(--accent-gold); background: rgba(209, 165, 61, 0.05); }"
     },
     {
-      "name": "Toolbar \u2014 Floating Canvas Toolbar",
+      "name": "Toolbar — Floating Canvas Toolbar",
       "kind": "custom",
       "refersTo": "canvas-toolbar",
       "description": "Signature floating control: the one surface allowed a full pill radius, with glass blur + shadow per the Floating Glass Rule.",
@@ -355,7 +508,14 @@
       "css": ".ds-toolbar { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: var(--panel-bg); backdrop-filter: blur(12px); border: 1px solid var(--panel-border); border-radius: 30px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5), 0 8px 10px -6px rgba(0,0,0,0.5); } .ds-toolbar-btn { padding: 5px 10px; font-size: 0.78rem; font-weight: 500; border-radius: 6px; border: 1px solid var(--panel-border); background: var(--bg-tertiary); color: var(--text-primary); cursor: pointer; white-space: nowrap; } .ds-toolbar-zoom { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text-secondary); min-width: 50px; text-align: center; }"
     },
     {
-      "name": "Button \u2014 Marketing Primary",
+      "name": "Brand Mark — Split Guitar/Axe",
+      "kind": "custom",
+      "description": "Transparent identity mark, simplified at chrome scale and textured at feature scale.",
+      "html": "<div class=\"ds-brand\"><img src=\"/brand/axe-shaper-mark.png\" alt=\"\"><strong>Axe Shaper</strong></div>",
+      "css": ".ds-brand { display:inline-flex; align-items:center; gap:10px; color:var(--text-primary); font-family:'Inter',system-ui,sans-serif; font-size:1rem; font-weight:700; letter-spacing:-.025em; } .ds-brand img { width:28px; height:28px; object-fit:contain; }"
+    },
+    {
+      "name": "Button — Marketing Primary",
       "kind": "button",
       "refersTo": "button-marketing",
       "description": "High-contrast public conversion action; contrast rather than a new accent color.",
@@ -363,61 +523,115 @@
       "css": ".ds-marketing-cta { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 16px; border:1px solid var(--text-primary); border-radius:6px; background:var(--text-primary); color:var(--bg-primary); font-family:'Inter',system-ui,sans-serif; font-size:.86rem; font-weight:650; text-decoration:none; transition:transform 160ms ease-out,background 160ms ease-out; } .ds-marketing-cta:hover { transform:translateY(-1px); background:#fff; } .ds-marketing-cta:focus-visible { outline:2px solid var(--accent-blue); outline-offset:3px; }"
     },
     {
-      "name": "Brand Mark \u2014 Split Guitar/Axe",
+      "name": "Button — Marketing Secondary",
+      "kind": "button",
+      "refersTo": "button-marketing-secondary",
+      "description": "Raised-slate public action on a flat ground, e.g. the plan download with its mono file-size detail.",
+      "html": "<a class=\"ds-mk ds-mk-secondary\" href=\"#\"><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/><path d=\"M12 15V3\"/></svg> Download the 1:1 plan <small>40 KB .axe.svg</small></a>",
+      "css": ".ds-mk { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:44px; padding:10px 16px; border:1px solid transparent; border-radius:var(--radius-sm,6px); font-family:'Inter',system-ui,sans-serif; font-size:.86rem; font-weight:650; text-decoration:none; cursor:pointer; transition:background 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out; } .ds-mk:hover { transform:translateY(-1px); } .ds-mk:focus-visible { outline:2px solid var(--accent-blue,#38bdf8); outline-offset:3px; } .ds-mk small { color:var(--text-secondary,#94a3b8); font:400 .68rem 'JetBrains Mono',monospace; } .ds-mk-secondary { background:var(--bg-tertiary,#1e2230); border-color:var(--panel-border,rgba(255,255,255,.08)); color:var(--text-primary,#f0f4f8); } .ds-mk-secondary:hover { background:var(--bg-hover,#282d3f); border-color:rgba(255,255,255,.2); }"
+    },
+    {
+      "name": "Button — Marketing Glass",
+      "kind": "button",
+      "refersTo": "button-marketing-glass",
+      "description": "The one public control set directly over a render: translucent void, brighter hairline, 10px blur, no shadow. Only over imagery.",
+      "html": "<div style=\"padding:28px;background:linear-gradient(135deg,#05060a,#1b2540 60%,#3a2418)\"><button class=\"ds-mk ds-mk-glass\" type=\"button\">Spin it in 3D</button></div>",
+      "css": ".ds-mk { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:44px; padding:10px 16px; border:1px solid transparent; border-radius:var(--radius-sm,6px); font-family:'Inter',system-ui,sans-serif; font-size:.86rem; font-weight:650; text-decoration:none; cursor:pointer; transition:background 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out; } .ds-mk:hover { transform:translateY(-1px); } .ds-mk:focus-visible { outline:2px solid var(--accent-blue,#38bdf8); outline-offset:3px; } .ds-mk small { color:var(--text-secondary,#94a3b8); font:400 .68rem 'JetBrains Mono',monospace; } .ds-mk-glass { background:rgba(10,12,18,.5); border-color:rgba(255,255,255,.24); color:var(--text-primary,#f0f4f8); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); } .ds-mk-glass:hover { background:rgba(10,12,18,.7); border-color:rgba(255,255,255,.42); } .ds-mk-glass[aria-busy='true'] { cursor:progress; opacity:.8; transform:none; }"
+    },
+    {
+      "name": "Button — Marketing Quiet",
+      "kind": "button",
+      "refersTo": "button-marketing-quiet",
+      "description": "Transparent hairline action; the lesser of two actions beside a Secondary.",
+      "html": "<a class=\"ds-mk ds-mk-quiet\" href=\"#\">Edit this guitar</a>",
+      "css": ".ds-mk { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:44px; padding:10px 16px; border:1px solid transparent; border-radius:var(--radius-sm,6px); font-family:'Inter',system-ui,sans-serif; font-size:.86rem; font-weight:650; text-decoration:none; cursor:pointer; transition:background 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out; } .ds-mk:hover { transform:translateY(-1px); } .ds-mk:focus-visible { outline:2px solid var(--accent-blue,#38bdf8); outline-offset:3px; } .ds-mk small { color:var(--text-secondary,#94a3b8); font:400 .68rem 'JetBrains Mono',monospace; } .ds-mk-quiet { background:transparent; border-color:var(--panel-border,rgba(255,255,255,.08)); color:var(--text-primary,#f0f4f8); } .ds-mk-quiet:hover { background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.22); }"
+    },
+    {
+      "name": "Plan Callout",
       "kind": "custom",
-      "description": "Transparent identity mark, simplified at chrome scale and textured at feature scale.",
-      "html": "<div class=\"ds-brand\"><img src=\"/brand/axe-shaper-mark.png\" alt=\"\"><strong>Axe Shaper</strong></div>",
-      "css": ".ds-brand { display:inline-flex; align-items:center; gap:10px; color:var(--text-primary); font-family:'Inter',system-ui,sans-serif; font-size:1rem; font-weight:700; letter-spacing:-.025em; } .ds-brand img { width:28px; height:28px; object-fit:contain; }"
+      "refersTo": "plan-callout",
+      "description": "Plan reveal measurement: hairline leader from a ringed dot to a mono value over an Inter label. The saddle callout is the page's one gold element.",
+      "html": "<div class=\"ds-callouts\"><div class=\"ds-callout\"><strong>57.8 × 76.2 mm</strong><span>neck joint</span></div><div class=\"ds-callout truth\"><strong>259.0 mm</strong><span>saddle line, from the neck joint</span></div></div>",
+      "css": ".ds-callouts { display:grid; gap:22px; padding:16px 16px 16px 24px; background:var(--bg-primary,#0f1117); } .ds-callout { --lead:44px; position:relative; display:flex; flex-direction:column; gap:2px; padding-left:calc(var(--lead) + 10px); } .ds-callout::before { content:''; position:absolute; top:50%; left:0; width:var(--lead); border-top:1px solid rgba(240,244,248,.45); } .ds-callout::after { content:''; position:absolute; top:calc(50% - 3px); left:-3px; width:6px; height:6px; border-radius:50%; background:var(--text-primary,#f0f4f8); box-shadow:0 0 0 3px var(--bg-primary,#0f1117); } .ds-callout strong { color:var(--text-primary,#f0f4f8); font:500 .8rem 'JetBrains Mono',monospace; } .ds-callout span { color:var(--text-secondary,#94a3b8); font:400 .72rem/1.35 'Inter',system-ui,sans-serif; } .ds-callout.truth strong { color:var(--accent-gold,#d1a53d); } .ds-callout.truth::before { border-top-color:rgba(209,165,61,.7); } .ds-callout.truth::after { background:var(--accent-gold,#d1a53d); }"
+    },
+    {
+      "name": "Render Caption",
+      "kind": "custom",
+      "refersTo": "stage-hero-caption",
+      "description": "Caption beside a public render: name in fog, mono spec line wrapping only at separators, provenance line, all over imagery in Lit Slate.",
+      "html": "<p class=\"ds-cap\"><span>Custom S-style, flame-maple sunburst</span><span class=\"m\"><span>647.7 mm scale</span> · <span>3 × 20° single-coils</span></span><span>Rendered by Axe Shaper’s 3D viewer</span></p>",
+      "css": ".ds-cap { display:flex; flex-direction:column; gap:3px; margin:0; padding:16px; background:#05060a; color:#a3b0c2; font:400 .74rem/1.45 'Inter',system-ui,sans-serif; } .ds-cap > span:first-child { color:var(--text-primary,#f0f4f8); font-weight:600; } .ds-cap .m { font-family:'JetBrains Mono',monospace; font-size:.68rem; } .ds-cap .m span { white-space:nowrap; }"
     }
   ],
   "narrative": {
     "northStar": "The Luthier's Night Bench",
-    "overview": "Axe Shaper reads like a workshop after hours: a dark room, one warm antique-gold work-light, and precision instruments laid out on dark glass. The chrome around the canvas is quiet on purpose \u2014 near-black slate panels, hairline borders, no ornament \u2014 so the only thing asking for attention is the gold accent marking whatever is currently live: the active tab, the selected template, a locked anchor. The mood is precise, quiet, and technical, closer to a well-made measuring tool than a creative app; it should never read as playful or as generic SaaS chrome.",
+    "overview": "Axe Shaper reads like a workshop after hours: a dark room, one warm antique-gold work-light, and precision instruments laid out on dark glass. The chrome around the canvas is quiet on purpose — near-black slate panels, hairline borders, no ornament — so the only thing asking for attention is the gold accent marking whatever is *currently live*: the active tab, the selected template, a locked anchor. The mood is precise, quiet, and technical, closer to a well-made measuring tool than a creative app; it should never read as playful or as generic SaaS chrome.",
     "keyCharacteristics": [
-      "Near-black navy-slate surfaces (#0f1117 \u2192 #282d3f) with a single warm antique-gold accent (#d1a53d) reserved for \"this is active/current/locked.\" A cooler sky-blue and emerald green carry secondary, purpose-specific signals (focus/info, save/confirm) rather than competing for the same attention gold owns.",
-      "Flat, bordered structural chrome; floating overlays get glass treatment. See the Floating Glass Rule.",
-      "JetBrains Mono for every physical/numeric readout (zoom %, scale bar, coordinates), Inter for everything else.",
-      "Tactile, confident controls: buttons read as solid and clickable, sized for a tool used for long sessions, not a marketing surface.",
-      "Public surfaces open the dark bench around one bright, physical artifact: the app\u2019s own printable plan. Paper is proof and content, never ambient decoration.",
-      "The split guitar/axe mark is the recognizable signature: simplified at chrome scale and materially textured when it has enough room to read."
+      "Near-black navy-slate surfaces (`#0f1117` → `#282d3f`) with a single warm antique-gold accent (`#d1a53d`) reserved for \"this is active/current/locked.\" A cooler sky-blue and emerald green carry secondary, purpose-specific signals (focus/info, save/confirm) rather than competing for the same attention gold owns.",
+      "Flat, bordered structural chrome; floating overlays get glass treatment. See the Floating Glass Rule in Elevation & Depth.",
+      "JetBrains Mono for every physical/numeric readout (zoom %, scale bar, coordinates), Inter for everything else — the split makes measurement text visually distinct from UI copy at a glance.",
+      "Tactile, confident controls: buttons read as solid and clickable, sized for a tool used for long sessions.",
+      "Public surfaces are built from real product output only: a 3D render from the app's own viewer, the live viewer itself, shipping iPad screenshots, and the true-scale plan of the same custom guitar, drawn on the dark bench in the editor's own construction colours. Paper belongs only to the real printable plan, never as ambient decoration.",
+      "The split guitar/axe mark is the recognizable brand signature: simplified at chrome scale, materially textured when it has enough room to read."
     ],
     "rules": [
       {
         "name": "The Gold Is Truth Rule",
-        "body": "The antique-gold accent always means \"this is the current, active, or locked one.\" It is never used for a button that isn't the active state of a toggle, never for decoration.",
+        "body": "The antique-gold accent always means \"this is the current, active, or locked one.\" It is never used for a button that isn't the active state of a toggle, never for decoration. Its rarity across an otherwise near-monochrome UI is what makes it legible at a glance.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Gold Line Rule",
+        "body": "On a public page gold is spent once, on the single fact the geometry decides: the saddle line the scale length places, and its callout. No gold CTA, headline, rule, glow or second callout.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Drawing Rule",
+        "body": "A plan drawn anywhere in Axe Shaper, editor canvas or public page, uses one construction palette per ground. A public drawing that picks its own lavender or slate is a second drawing of the same guitar.",
         "section": "colors"
       },
       {
         "name": "The Mono-Means-Measured Rule",
-        "body": "If a piece of text states a physical quantity the user could act on with a ruler or a router, it is set in JetBrains Mono. Everything else \u2014 labels, copy, names \u2014 is Inter.",
+        "body": "If a piece of text states a physical quantity the user could act on with a ruler or a router, it is set in JetBrains Mono. Everything else — labels, copy, names — is Inter.",
         "section": "typography"
       },
       {
         "name": "The Floating Glass Rule",
-        "body": "Blur and shadow are reserved for elements that float free of the layout's edges \u2014 toolbars, calibration cards, modals. Anything docked to a grid edge (header, sidebar, inspector) stays flat with a border only, regardless of whether it happens to sit visually over the canvas.",
+        "body": "Blur and shadow are reserved for elements that float free of the layout's edges — toolbars, calibration cards, modals, and a public control set directly over a render. Anything docked to a grid edge (header, sidebar, inspector) stays flat with a border only, regardless of whether it happens to sit visually over the canvas.",
         "section": "elevation"
       },
       {
         "name": "The Toolbar Pill Rule",
-        "body": "The bottom-centered canvas toolbar is the one element allowed a full pill radius; every other container uses the sm/md radius scale. A second pill-shaped surface anywhere else would read as a second toolbar.",
+        "body": "The bottom-centered canvas toolbar is the one element allowed a full pill radius; every other **interface container** uses the sm/md radius scale. A second pill-shaped control surface anywhere else would read as a second toolbar. Literal depicted hardware is exempt: the iPad mockup follows the device silhouette rather than the UI container scale.",
         "section": "shapes"
       }
     ],
     "dos": [
-      "Do reserve the antique-gold accent exclusively for \"this is the active/current/locked one\" \u2014 never as a decorative accent.",
-      "Do keep docked structural chrome (header, sidebar, inspector) flat \u2014 border only, no shadow or blur.",
-      "Do set any physical/numeric readout in JetBrains Mono.",
-      "Do size lucide icons explicitly per context: 15px inside .btn-sm, 16\u201318px in headers and modals, 20px for the brand mark.",
-      "Do use the app's own exported drawing when a public surface needs visual proof.",
-      "Do use credited documentary workshop photography to show the handoff from plan to wood."
+      "Do reserve the antique-gold accent exclusively for \"this is the active/current/locked one\" (The Gold Is Truth Rule) — never as a decorative accent.",
+      "Do keep docked structural chrome (header, sidebar, inspector) flat — border only, no shadow or blur (The Floating Glass Rule).",
+      "Do set any physical/numeric readout in JetBrains Mono (The Mono-Means-Measured Rule).",
+      "Do size lucide icons explicitly per context: `15px` inside `.btn-sm`, `16–18px` in headers and modals, `20px` for the brand mark, `17px` in marketing CTAs.",
+      "Do use the app's own exported drawing when a public surface needs visual proof; the printable artifact should be recognizable without marketing copy.",
+      "Do prefer real saved product artifacts (3D renders, real 3D viewer captures, shipping iPad screenshots, and the matching custom `.axe.svg` plan) over any other imagery on public pages. The custom S-style project (`public/marketing/custom-s-style-plan.axe.svg`, schemaVersion 9 with control hardware, output jack, and flame-maple sunburst finish) connects the hero's 3D render directly to the downloadable true-scale plan.",
+      "Do keep the displayed plan and the downloadable one as separate files. They want opposite things: a plan drawn on a web page is far below 1:1, so a print-weight `0.4mm` outline lands well under one CSS pixel and vanishes, while a line heavy enough to read on screen is a line you cut to the middle of inaccurately. The printable `.axe.svg` stays the source of truth; `scripts/build-marketing-plan.ts` derives a display copy with no project payload. Geometry is identical between them.",
+      "Do check what a physical stroke actually measures on screen before trusting it, at the smallest stage the drawing is shown on. Primary structure should clear `1 CSS px`; dashed secondary guides may sit just under, which reads as hierarchy rather than as a defect.",
+      "Do frame a plan by a `viewBox` in plan millimetres and place any render under it at its measured plan rectangle, so outline and render coincide because they are the same object, not because they were nudged into place.",
+      "Do mask a full-bleed render into Deep Void and set copy in the dark space it leaves, with Lit Ash / Lit Slate for secondary text and a scrim only where the copy or nav needs it.",
+      "Do quiet secondary or out-of-focus text by colour rather than opacity, and keep it at `4.5:1` or better on its ground at body size (`3:1` only for large headings).",
+      "Do give every scroll-driven sequence a reduced-motion form that shows its finished state in place."
     ],
     "donts": [
-      "Don't add a CSS background pattern to the canvas container to imply a grid \u2014 it won't scale with zoom and will misrepresent millimetres; the real grid is drawn on the canvas itself.",
-      "Don't give purple a second job \u2014 it's reserved for the live bridge/neck hardware preview overlay on canvas, nowhere else.",
-      "Don't introduce a new border token; --panel-border is the established hairline everywhere.",
-      "Don't style Lucide icons with Tailwind classes; this project has no Tailwind installed.",
-      "Don't use plan paper as a generic light section background; it denotes a real work surface.",
-      "Don't present the composite marketing illustration as an actual product screenshot; reserve it for social-preview artwork."
+      "Don't add a CSS background pattern to the canvas container to imply a grid — it won't scale with zoom and will misrepresent millimetres; the real grid is drawn on the canvas itself (there's a comment to this effect in the code already).",
+      "Don't introduce a new border token; `--panel-border` is the established hairline everywhere.",
+      "Don't style a lucide icon with Tailwind-style class names — this project has no Tailwind installed. Use an explicit `size={}` prop and CSS variables.",
+      "Don't give purple a second job — it's reserved for the live bridge/neck hardware preview overlay on canvas, nowhere else.",
+      "Don't reach for `--radius-lg` (14px) on an interface container without a reason; the pill radius belongs to the canvas toolbar alone (The Toolbar Pill Rule). Literal device silhouettes are not interface containers.",
+      "Don't use plan paper as a generic light section background. It denotes a real printable or editable work surface.",
+      "Don't spend gold on public-page ambience. A page-wide gold glow, gold trim on the sheet tab, and gold eyebrows on every chain item made gold read as \"Axe Shaper brand\" and cancelled the one card actually marked current. The bench lamp is a neutral warm white (`rgba(255,244,224,0.055)`); gold stays reserved for state and, on a public page, for the one gold line (The One Gold Line Rule).",
+      "Don't let a decorative radial gradient fade inside a box narrower than its own stop radius - it clips to a hard vertical seam. Anchor the glow to the full page width so the fade completes on screen.",
+      "Don't invent a second palette for plan linework on a public page. Dark ground linework uses the editor's screen construction colours (`src/constants/planDrawingStyle.ts`), with Bridge Sky as the one addition, so the drawing a visitor sees is the drawing the editor shows (The One Drawing Rule).",
+      "Don't use stock or documentary workshop photography on public pages, and don't let a headline claim an outcome the project has not achieved. \"Proven at the bench\" beside photos of real guitar bodies read as a case study when there were no builds to cite; headlines state design intent, never validated results.",
+      "Don't present the composite marketing illustration as an actual product screenshot; its interface is illustrative. It is reserved for social-preview artwork until replaced by a verified product montage."
     ]
   }
 }

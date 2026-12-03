@@ -1,16 +1,19 @@
 ---
 name: Axe Shaper
-description: A dark, precision workspace for designing true-scale electric guitar bodies.
+description: A dark studio for imagining and designing electric guitars and basses in 2D and 3D, backed by true-scale geometry.
 colors:
   bg-primary: "#0f1117"
   bg-secondary: "#161922"
   bg-tertiary: "#1e2230"
   bg-hover: "#282d3f"
+  void-deep: "#05060a"
   panel-bg: "rgba(22, 25, 34, 0.85)"
   panel-border: "rgba(255, 255, 255, 0.08)"
   text-primary: "#f0f4f8"
   text-secondary: "#94a3b8"
   text-muted: "#64748b"
+  text-on-image: "#b8c4d3"
+  text-on-image-muted: "#a3b0c2"
   accent-gold: "#d1a53d"
   accent-blue: "#38bdf8"
   accent-green: "#10b981"
@@ -22,15 +25,28 @@ colors:
   route-back-print: "#f3e8ff"
   route-neck-screen: "#cbd5e1"
   route-neck-print: "#e5e7eb"
+  route-bridge-screen: "#7dd3fc"
   paper-plan: "#f5f3eb"
   paper-screen: "#eeece4"
 typography:
   marketing-display:
     fontFamily: "Inter, system-ui, -apple-system, sans-serif"
-    fontSize: "clamp(3.5rem, 6.5vw, 6rem)"
+    fontSize: "clamp(3rem, 5.4vw, 5.6rem)"
     fontWeight: 700
-    lineHeight: 0.94
+    lineHeight: 0.98
     letterSpacing: "-0.04em"
+  marketing-headline:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "clamp(2rem, 3.4vw, 3.2rem)"
+    fontWeight: 700
+    lineHeight: 1.08
+    letterSpacing: "-0.035em"
+  marketing-step:
+    fontFamily: "Inter, system-ui, -apple-system, sans-serif"
+    fontSize: "clamp(1.5rem, 2.5vw, 2.35rem)"
+    fontWeight: 700
+    lineHeight: 1.08
+    letterSpacing: "-0.032em"
   title:
     fontFamily: "Inter, system-ui, -apple-system, sans-serif"
     fontSize: "1.15rem"
@@ -88,6 +104,27 @@ components:
     textColor: "{colors.bg-primary}"
     rounded: "{rounded.sm}"
     padding: "10px 16px"
+  button-marketing-secondary:
+    backgroundColor: "{colors.bg-tertiary}"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.sm}"
+    padding: "10px 16px"
+  button-marketing-secondary-hover:
+    backgroundColor: "{colors.bg-hover}"
+  button-marketing-glass:
+    backgroundColor: "rgba(10, 12, 18, 0.5)"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.sm}"
+    padding: "10px 16px"
+  button-marketing-glass-hover:
+    backgroundColor: "rgba(10, 12, 18, 0.7)"
+  button-marketing-quiet:
+    backgroundColor: "transparent"
+    textColor: "{colors.text-primary}"
+    rounded: "{rounded.sm}"
+    padding: "10px 16px"
+  button-marketing-quiet-hover:
+    backgroundColor: "rgba(255, 255, 255, 0.04)"
 ---
 
 # Design System: Axe Shaper
@@ -118,8 +155,11 @@ should never read as playful or as generic SaaS chrome.
   visually distinct from UI copy at a glance.
 - Tactile, confident controls: buttons read as solid and clickable, sized for
   a tool used for long sessions.
-- Public surfaces open the dark bench around one bright, physical artifact: the
-  actual printable plan. The paper is proof and content, never ambient decoration.
+- Public surfaces are built from real product output only: a 3D render from
+  the app's own viewer, the live viewer itself, shipping iPad screenshots, and
+  the true-scale plan of the same custom guitar, drawn on the dark bench in the
+  editor's own construction colours. Paper belongs only to the real printable
+  plan, never as ambient decoration.
 - The split guitar/axe mark is the recognizable brand signature: simplified at
   chrome scale, materially textured when it has enough room to read.
 
@@ -131,12 +171,17 @@ exactly one job.
 ### Primary
 - **Antique Gold** (`#d1a53d`): the "this is active" signal — active sidebar
   tab, selected template card, locked anchor point, the brand badge, the
-  neck-pocket joint line on canvas. Never decorative.
+  neck-pocket joint line on canvas. On the public plan reveal it is spent
+  exactly once: the saddle line and its callout. Never decorative.
 
 ### Secondary
 - **Sky Blue** (`#38bdf8`): focus and information — input focus rings, the
   primary save/confirm button gradient (`#2563eb`→`#1d4ed8`), selected Bezier
-  nodes/handles, the centerline axis on canvas.
+  nodes/handles, the centerline axis on canvas, and the public keyboard focus
+  outline.
+- **Bridge Sky** (`#7dd3fc`): a drawing colour, not an interface signal — the
+  bridge rout in plan linework on a dark ground. Paler than Sky Blue so a drawn
+  bridge never reads as a focused or selected control.
 - **Emerald Green** (`#10b981`): the save/confirm action — the header's Save
   button gradient (`#059669`→`#047857`), default (unselected) Bezier handles.
 - **Signal Red** (`#ef4444`): destructive actions only — delete buttons on
@@ -149,8 +194,12 @@ exactly one job.
   fourth primary action color — it appears in exactly one place.
 
 ### Neutral
-- **Void** (`#0f1117`): app background, canvas backdrop (`#0b0c10` on the
-  canvas itself, slightly darker still).
+- **Void** (`#0f1117`): app background, public page ground, canvas backdrop
+  (`#0b0c10` on the canvas itself, slightly darker still).
+- **Deep Void** (`#05060a`): the ground a full-bleed render is masked into,
+  and the colour of the scrims that keep nav and copy legible over it. It sits
+  one step below Void so the render's own black space reads as continuous with
+  the page.
 - **Slate** (`#161922`): header, sidebar, inspector — the docked structural
   panels.
 - **Slate Raised** (`#1e2230`): cards and inputs sitting on top of slate
@@ -160,6 +209,11 @@ exactly one job.
   the system (`--panel-border`) — see the Don't about `--border-color` below.
 - **Fog / Ash / Slate Text** (`#f0f4f8` / `#94a3b8` / `#64748b`): primary,
   secondary, and muted text, in that order of emphasis.
+- **Lit Ash / Lit Slate** (`#b8c4d3` / `#a3b0c2`): secondary and tertiary text
+  set directly over a render or photograph (hero lede, hero note, render
+  caption, the viewer-load error). Plain Ash sinks into the image's mid-tones;
+  these are one step brighter and only for text over imagery, never on a flat
+  slate ground.
 - **Plan Paper / Screen Paper** (`#f5f3eb` / `#eeece4`): the printable artifact
   and its native-device preview. These warm near-whites belong only to a real
   output or work surface; they are not alternate page backgrounds.
@@ -169,6 +223,14 @@ exactly one job.
 current, active, or locked one." It is never used for a button that isn't the
 active state of a toggle, never for decoration. Its rarity across an
 otherwise near-monochrome UI is what makes it legible at a glance.
+
+**The One Gold Line Rule.** On a public page gold is spent once, on the single
+fact the geometry decides: the saddle line the scale length places, and its
+callout. No gold CTA, headline, rule, glow or second callout.
+
+**The One Drawing Rule.** A plan drawn anywhere in Axe Shaper, editor canvas or
+public page, uses one construction palette per ground. A public drawing that
+picks its own lavender or slate is a second drawing of the same guitar.
 
 ## Typography
 
@@ -180,18 +242,27 @@ display face, no decorative headline type. Precision comes from restraint
 and the mono/sans split, not from typographic flourish.
 
 ### Hierarchy
-- **Marketing Display** (700, `clamp(3.5rem, 6.5vw, 6rem)`, 0.94, -0.04em):
-  public-page thesis statements only. It keeps the same technical sans voice
+- **Marketing Display** (700, `clamp(3rem, 5.4vw, 5.6rem)`, 0.98, -0.04em):
+  the public hero statement only. It keeps the same technical sans voice
   but uses physical scale rather than introducing a decorative display face.
+  A two-tone line is allowed: the setup in fog at 66% (`rgba(240,244,248,0.66)`)
+  and the payoff in full fog. Over imagery it carries a soft dark text-shadow
+  (`0 2px 28px rgba(5,6,10,0.55)`) for legibility, not glow.
+- **Marketing Headline** (700, `clamp(2rem, 3.4vw, 3.2rem)`, 1.08, -0.035em):
+  public section headings, max `16ch`, balanced wrap.
+- **Marketing Step** (700, `clamp(1.5rem, 2.5vw, 2.35rem)`, 1.08, -0.032em):
+  the scroll-sequence captions, max `17ch`; `1.35rem` when stacked.
 - **Title** (700, 1.15rem, -0.02em): the "Axe Shaper" brand wordmark — the
   only place this weight/size combination appears.
 - **Section Label** (600, 0.85rem, 0.05em, uppercase): panel section
   headings (`.section-title`), form labels.
 - **Body** (400–500, 0.78–0.9rem): panel copy, template names, modal text.
+  Public ledes run larger (`clamp(0.98rem, 1.3vw, 1.12rem)`, 1.65, max `46–48ch`).
 - **Small Label** (600–800, 0.7–0.78rem, often uppercase): badges (`2D
   Luthier`), category tags, calibration units.
-- **Numeric/Mono** (400–500, 0.72–0.8rem, JetBrains Mono): zoom percentage,
-  scale-bar text, anything that states a physical quantity.
+- **Numeric/Mono** (400–500, 0.68–0.8rem, JetBrains Mono): zoom percentage,
+  scale-bar text, plan callout values, the render's spec line, file sizes —
+  anything that states a physical quantity.
 
 ### Named Rules
 **The Mono-Means-Measured Rule.** If a piece of text states a physical
@@ -212,10 +283,22 @@ overlays center themselves independently of the grid (calibration card:
 top-centered; canvas toolbar: bottom-centered).
 
 Public pages use a separate responsive composition: a `1240px` maximum outer
-rail for navigation and the opening artifact, narrowing to `1120px` for reading
-sections. The first viewport is a two-part bench with copy and CTA beside one
-large print sheet; below `980px` it stacks, and below `700px` all flows become a
-single column. The public site changes the page layout, never the editor grid.
+rail for navigation, hero copy and the plan reveal, narrowing to `1120px` for
+reading sections. The home page's first viewport is full-bleed: the render
+fills the stage (`min-height: max(660px, min(100svh, 1040px))`) on Deep Void,
+masked to transparency toward its right, top and bottom edges rather than
+framed; the nav lies over it; the copy column (`min(540px, 38vw)`) sits at the
+right rail in the dark space the render leaves; the render's caption sits at
+the left rail near the bottom. Below `980px` the stage stacks render, caption,
+copy, and below `700px` all public flows become a single column. The public
+site changes the page layout, never the editor grid.
+
+The plan reveal is a tall section (`330vh`; `300vh` stacked) whose inner stage
+pins at `100svh` while scroll drives it: captions on the left (`0.82fr`), the
+drawing on the right (`1.18fr`), shifting to `0.7fr / 1.3fr` at `1200px` and
+to drawing-over-caption at `980px`, where only the current caption is shown.
+With reduced motion it is an ordinary section: the finished drawing, every
+caption at full emphasis, no pin.
 
 Public section rhythm is one token, `--section-pad`
 (`clamp(76px, 7.5vw, 112px)`), applied top and bottom to every public section.
@@ -232,9 +315,12 @@ blur. Anything floating free of the grid — the canvas toolbar, the
 calibration card, modals — gets glass treatment: `var(--panel-bg)` at 85%
 opacity, `backdrop-filter: blur(12px)`, and `--shadow-lg`
 (`0 10px 25px -5px rgba(0,0,0,0.5), 0 8px 10px -6px rgba(0,0,0,0.5)`).
-On public pages, the physical plan and iPad mockup are literal objects on the
-bench and may cast deeper directional shadows; surrounding marketing sections
-remain flat and separated by hairlines.
+On public pages, the iPad mockup is a literal object on the bench and may cast
+a deeper directional shadow (`0 35px 65px -25px rgba(0,0,0,0.85)`); a 3D render
+is never framed or shadowed but masked into the void, so the instrument
+appears to float in the page's own darkness. Surrounding marketing sections
+remain flat and separated by hairlines. The one public control that floats
+over imagery, the glass CTA, takes a lighter blur (`10px`) and no shadow.
 
 ### Shadow Vocabulary
 - **`--shadow-lg`** (`0 10px 25px -5px rgba(0,0,0,0.5), 0 8px 10px -6px rgba(0,0,0,0.5)`):
@@ -242,10 +328,10 @@ remain flat and separated by hairlines.
 
 ### Named Rules
 **The Floating Glass Rule.** Blur and shadow are reserved for elements that
-float free of the layout's edges — toolbars, calibration cards, modals.
-Anything docked to a grid edge (header, sidebar, inspector) stays flat with a
-border only, regardless of whether it happens to sit visually over the
-canvas.
+float free of the layout's edges — toolbars, calibration cards, modals, and a
+public control set directly over a render. Anything docked to a grid edge
+(header, sidebar, inspector) stays flat with a border only, regardless of
+whether it happens to sit visually over the canvas.
 
 ## Shapes
 
@@ -282,18 +368,31 @@ mockup follows the device silhouette rather than the UI container scale.
 - **Disabled:** `opacity: 0.4`, cursor `not-allowed`; no color change.
 
 ### Marketing CTA
-- **Primary:** fog-white fill on the dark bench with void text, 6px radius and
-  `10px 16px` padding. Public conversion uses contrast, not a new accent color.
-- **Secondary:** raised slate with the shared hairline border.
+All public actions share one shape: `44px` minimum height, `10px 16px`
+padding, 6px radius, Inter 650 at `0.86rem`, a lucide icon at `17px`.
+- **Primary:** fog-white fill on the dark bench with void text. Public
+  conversion uses contrast, not a new accent color. One per view.
+- **Secondary:** raised slate with the shared hairline border; the
+  take-away action (download) when it sits on a flat ground.
+- **Glass:** for a control set over a render: translucent void
+  (`rgba(10,12,18,0.5)`), a brighter `rgba(255,255,255,0.24)` border that
+  reaches `0.42` on hover, `10px` backdrop blur. Only over imagery; on a flat
+  ground it would be a slower-loading Secondary.
+- **Quiet:** transparent fill with the hairline border, hover tint
+  `rgba(255,255,255,0.04)` — the lesser of two actions beside a Secondary.
+- **Detail:** a measured detail inside the button (`40 KB .axe.svg`) is mono
+  `0.68rem` in Ash.
+- **Busy:** a button that loads something heavy (the 3D viewer) sets
+  `aria-busy`, drops to 80% opacity and stops lifting.
 - **Hover / Focus:** a one-pixel lift on hover and the shared sky-blue keyboard
-  focus outline.
+  focus outline (`2px`, `3px` offset).
 
-### Artifact Actions (`.sheet-action`)
-The row of controls directly beneath the public print sheet: neutral raised
-slate at the same `44px` minimum height as every marketing CTA, with the action
-in Inter on the left and its measured detail (`26 KB .axe.svg`) in mono on the
-right. They are what turns the hero artifact from a picture into something a
-visitor can take away, so they belong to the paper, not to the copy column.
+### Render Caption
+A render on a public page carries its own caption, set at the rail beside the
+image rather than over the instrument: the design's name in fog 600, its spec
+line in mono `0.68rem` (wrapping only at the `·` separators, never inside a
+measurement), and a provenance line saying which Axe Shaper output made it.
+Caption text over imagery uses Lit Slate.
 
 ### Cards / Containers
 - **Corner Style:** `--radius-md` (10px).
@@ -357,6 +456,15 @@ visitor can take away, so they belong to the paper, not to the copy column.
   stacking into one column at `480px` and below; color fields wrap at the same
   breakpoint. The modal scrolls within the viewport.
 
+### Viewer Layer
+The live 3D viewer opened from a public page is a full-screen native
+`<dialog>`, not a card: the viewer owns drag and wheel, so it gets the whole
+viewport and page scroll is locked behind it. A single flat bar on Void
+(`56px`, hairline bottom border) names what is loaded with its spec in Ash and
+carries the exits as raised-slate buttons (`40px` high, `44px` minimum width);
+the iframe fills the rest. Backdrop `rgba(5,6,10,0.8)`. It arrives with a
+`420ms` fade-and-settle from `0.985` scale, removed under reduced motion.
+
 ### Canvas Workspace (signature component)
 The Bezier editing surface is the product, and it has its own deliberate
 color language, independent of the chrome palette above:
@@ -383,6 +491,38 @@ color language, independent of the chrome palette above:
   2px screen / 0.4mm print weight so it remains the primary rout in colour and
   monochrome output without competing with the front/back route hues.
 
+### Plan Reveal (public signature component)
+The public proof that the render and the plan are one object: the front-view
+render of a real design placed under its own plan at measured plan
+coordinates, then the plan drawn over it as the page scrolls.
+- **Coordinates:** the SVG works in plan millimetres, like the file. The
+  render is an `<image>` at its measured plan rectangle and the camera is a
+  `viewBox` interpolated from the whole instrument to the body. Strokes are
+  in plan millimetres too: body outline `1.5`, routes and bridge `1.1`,
+  default detail `0.9`, controls `0.8`, saddle line `1`.
+- **Linework on a dark ground:** body outline in fog, pickguard and edge inset
+  as fog at 50% / 34%, front and pickup routes in Route Teal, back routes in
+  lavender (dashed), the bridge rout in Bridge Sky, controls and hardware in a
+  pale slate, the centre axis in fog at 22% (dashed), and the saddle line in
+  gold (dashed). It is the editor canvas's construction palette, not a new
+  one; see The One Drawing Rule.
+- **Draw order:** outline first, then pickguard, pocket, routes, bridge,
+  controls, the way a person draws. Solid lines draw on along their length;
+  dashed lines fade in instead, because a dash pattern cannot also be a
+  draw-on dash.
+- **Callouts:** a column at a fixed plan X (`192mm`), each with a hairline
+  leader (`rgba(240,244,248,0.45)`) from a `6px` fog dot ringed in Void to a
+  mono value (`0.8rem`, 500, fog) over an Inter label (`0.72rem`, Ash). The
+  saddle callout alone is gold — value, leader and dot. Every number is read
+  off the plan file, not rounded for effect.
+- **Captions:** an ordered list of three steps; the current one at fog / Ash,
+  the others quieted by colour (not by opacity), so they stay readable while
+  out of focus. Changes ease over `420ms`.
+- **Narrow stage:** below a `540px` stage the drawing frames the body alone
+  and the callouts become a two-column figure list inside the measuring step
+  (hairline top rules; the saddle row spans both columns with a gold rule and
+  gold value), replacing that step's paragraph so the drawing loses no height.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -394,31 +534,38 @@ color language, independent of the chrome palette above:
 - **Do** set any physical/numeric readout in JetBrains Mono (The
   Mono-Means-Measured Rule).
 - **Do** size lucide icons explicitly per context: `15px` inside `.btn-sm`,
-  `16–18px` in headers and modals, `20px` for the brand mark.
+  `16–18px` in headers and modals, `20px` for the brand mark, `17px` in
+  marketing CTAs.
 - **Do** use the app's own exported drawing when a public surface needs visual
   proof; the printable artifact should be recognizable without marketing copy.
-- **Do** prefer a real saved project over a built-in reference blueprint when a
-  public surface shows a plan. The hero ships
-  `public/marketing/custom-s-style-plan.axe.svg` - a custom S-style body with
-  its schemaVersion 9 payload intact (control hardware, an output jack and a sunburst flame-maple finish included), so the file the page hands out opens back
-  up as an editable project.
+- **Do** prefer real saved product artifacts (3D renders, real 3D viewer
+  captures, shipping iPad screenshots, and the matching custom `.axe.svg` plan)
+  over any other imagery on public pages. The custom S-style project
+  (`public/marketing/custom-s-style-plan.axe.svg`, schemaVersion 9 with control
+  hardware, output jack, and flame-maple sunburst finish) connects the hero's
+  3D render directly to the downloadable true-scale plan.
 - **Do** keep the displayed plan and the downloadable one as separate files.
-  They want opposite things: the hero renders at roughly `0.8 px/mm`, so a
-  print-weight `0.4mm` outline lands near `0.3` CSS px and vanishes, while a
-  line heavy enough to read on screen is a line you cut to the middle of
-  inaccurately. The printable `.axe.svg` stays the source of truth;
-  `scripts/build-marketing-plan.ts` derives a display copy with heavier strokes
-  and no project payload. Geometry is identical between them.
+  They want opposite things: a plan drawn on a web page is far below 1:1, so a
+  print-weight `0.4mm` outline lands well under one CSS pixel and vanishes,
+  while a line heavy enough to read on screen is a line you cut to the middle
+  of inaccurately. The printable `.axe.svg` stays the source of truth;
+  `scripts/build-marketing-plan.ts` derives a display copy with no project
+  payload. Geometry is identical between them.
 - **Do** check what a physical stroke actually measures on screen before
-  trusting it. At the hero's `0.804 px/mm` desktop and `0.68 px/mm` mobile, a
-  stroke needs about `1.25mm` to clear `1 CSS px` on both. Primary structure
-  should clear it; dashed secondary guides may sit just under, which reads as
-  hierarchy rather than as a defect.
-- **Do** size a container that holds a plan to that plan's own aspect
-  (currently `433.55 / 718.71`). A squarer box wasted ~40% of the sheet on blank
-  margin and shrank the drawing to pay for it; matched, it is ~9%.
-- **Do** use documentary workshop photography to show the handoff from plan to
-  wood, with visible creator attribution and restrained dark treatment.
+  trusting it, at the smallest stage the drawing is shown on. Primary
+  structure should clear `1 CSS px`; dashed secondary guides may sit just
+  under, which reads as hierarchy rather than as a defect.
+- **Do** frame a plan by a `viewBox` in plan millimetres and place any render
+  under it at its measured plan rectangle, so outline and render coincide
+  because they are the same object, not because they were nudged into place.
+- **Do** mask a full-bleed render into Deep Void and set copy in the dark
+  space it leaves, with Lit Ash / Lit Slate for secondary text and a scrim only
+  where the copy or nav needs it.
+- **Do** quiet secondary or out-of-focus text by colour rather than opacity,
+  and keep it at `4.5:1` or better on its ground at body size (`3:1` only for
+  large headings).
+- **Do** give every scroll-driven sequence a reduced-motion form that shows
+  its finished state in place.
 
 ### Don't:
 - **Don't** add a CSS background pattern to the canvas container to imply a
@@ -440,15 +587,21 @@ color language, independent of the chrome palette above:
   trim on the sheet tab, and gold eyebrows on every chain item made gold read as
   "Axe Shaper brand" and cancelled the one card actually marked current. The
   bench lamp is a neutral warm white (`rgba(255,244,224,0.055)`); gold stays
-  reserved for state.
+  reserved for state and, on a public page, for the one gold line (The One Gold
+  Line Rule).
 - **Don't** let a decorative radial gradient fade inside a box narrower than its
   own stop radius - it clips to a hard vertical seam. Anchor the glow to the
   full page width so the fade completes on screen.
-- **Don't** let a headline next to documentary workshop photography claim an
-  outcome the project has not achieved. "Proven at the bench" beside photos of
-  real guitar bodies reads as a case study even with the stock-photo credit
-  attached; there are no builds to cite yet. Headlines over that photography
-  state design intent ("Drawn to be cut."), never validated results.
+- **Don't** invent a second palette for plan linework on a public page. Dark
+  ground linework uses the editor's screen construction colours
+  (`src/constants/planDrawingStyle.ts`), with Bridge Sky as the one addition,
+  so the drawing a visitor sees is the drawing the editor shows (The One
+  Drawing Rule).
+- **Don't** use stock or documentary workshop photography on public pages, and
+  don't let a headline claim an outcome the project has not achieved. "Proven
+  at the bench" beside photos of real guitar bodies read as a case study when
+  there were no builds to cite; headlines state design intent, never validated
+  results.
 - **Don't** present the composite marketing illustration as an actual product
   screenshot; its interface is illustrative. It is reserved for social-preview
   artwork until replaced by a verified product montage.
