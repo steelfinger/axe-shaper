@@ -48,30 +48,35 @@ const HERO_RENDER_ALT =
 /**
  * A real screenshot of the shipping iPad app, not a CSS mockup.
  *
- * 4:3 landscape, from a 2732x2048 iPad Pro shot. `.ipad-device` and
+ * 4:3 landscape, from a 2000x1499 iPad capture of the same custom S-style
+ * the rest of the page shows. `.ipad-device` and
  * `.ipad-hero-screen` set that ratio explicitly, so a replacement from a
  * differently-shaped iPad needs those two rules revisited, not just the file
  * swapped.
  */
 const IPAD_SCREENSHOT_URL = '/photos/axe-shaper-ipad-editor.webp';
 const IPAD_SCREENSHOT_ALT =
-  'Axe Shaper running on iPad: an S-style guitar body under edit, its outline anchors, '
-  + 'pickguard, three pickup routes and neck pocket drawn on the canvas, a node panel reading '
-  + 'X 136.1 mm and Y 64.4 mm, and an inspector listing the body layers beside a Guitar - 6 '
-  + 'String instrument, its neck, bridge and 647.7 mm scale length.';
+  'Axe Shaper running on iPad, editing the custom S-style with pots and a jack: the body outline '
+  + 'and its anchors, the pickguard, three slanted pickup routes, the neck pocket, the bridge, three '
+  + 'pots, a five-way blade switch and an output jack on the canvas. A panel for the selected Fender '
+  + 'Blade switch reads X 88.7 mm, Y 213.6 mm and angle -45 degrees, and the inspector lists the body '
+  + 'layers beside a Guitar - 6 String instrument with a 25.5 inch standard-scale neck, 22 frets, an '
+  + 'F-style tremolo and a 647.7 mm scale length.';
 
 /**
- * A real capture of the pinned 3D viewer, not a mockup: the P-Style Bass
- * blueprint handed off by View in 3D, in the Koli scene. The viewer chrome
- * (Save image, Share, the spec tag) is left in on purpose - the section is
- * about what you can do with the render, not only how it looks. See
+ * A real capture of the pinned 3D viewer, not a mockup: a custom design,
+ * "Custom P-Style Tilted Bass", in the Koli scene. The viewer chrome (Save
+ * image, Share, the spec tag) is left in on purpose - the section is about
+ * what you can do with the render, not only how it looks. See
  * public/photos/README.md for how it was made.
  */
 const VIEWER_SCREENSHOT_URL = '/photos/viewer3d-p-bass-koli.webp';
 const VIEWER_SCREENSHOT_ALT =
-  'The Axe Shaper 3D viewer showing a cream P-style bass with a white pickguard over a Finnish '
-  + 'lake and forest, with Save image, Copy 3D link and Share buttons, and a tag listing Bass - '
-  + '4 strings, 34 in scale, 45 mm body, contoured edge, one pickup, one pickguard and two controls.';
+  'The Axe Shaper 3D viewer showing a custom P-style bass in a pale natural-wood finish with a cream '
+  + 'pickguard, a split-coil pickup, two control knobs and a maple neck, over a Finnish lake and forest. '
+  + 'Save image, Copy 3D link and Share buttons sit above it, and a tag reads Custom P-Style Tilted Bass: '
+  + 'Bass - 4 strings, 34 in scale, 45 mm body, contoured edge, one pickup, one pickguard, two controls '
+  + 'and one output jack.';
 
 const GITHUB_URL = 'https://github.com/steelfinger/axe-shaper';
 /**

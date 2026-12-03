@@ -7,8 +7,11 @@ December 2026 landing page and removed.
 ## Product screenshots
 
 - `axe-shaper-ipad-editor.webp` — our own screenshot of Axe Shaper for iPad,
-  no attribution needed. Source was a 2732x2048 (4:3) iPad Pro capture,
-  resized to 1600px wide and encoded `cwebp -q 88 -sharp_yuv -m 6`; q88 is
+  no attribution needed. The custom S-style with pots and a jack (the same
+  project as the hero and the plan) under edit, the Fender Blade switch
+  selected. Source was a 2000x1499 (4:3) iPad capture supplied by the
+  maintainer in December 2026, replacing an earlier 2732x2048 iPad Pro shot;
+  Lanczos-resized to 1600x1199 and encoded `cwebp -q 88 -sharp_yuv -m 6`; q88 is
   indistinguishable from the source on the UI text at 200% zoom, and lower
   quality starts to mush the inspector labels.
 
@@ -31,14 +34,14 @@ December 2026 landing page and removed.
   needs the copy column checked for collisions at 1024, 1440 and 1920 wide.
 
 - `viewer3d-p-bass-koli.webp` — our own capture of the pinned 3D viewer
-  (v0.1.30), no attribution needed. The P-Style Bass blueprint, unedited,
-  opened with View in 3D on the dev server and switched to the Koli scene.
-  Captured headless with Playwright at 1400x1000 and device scale 2 (the
-  scene picker blurred first, so no focus ring), then resized to 1600x1143
-  and encoded `cwebp -q 85 -sharp_yuv -m 6`. The viewer's own chrome stays in
-  the shot on purpose; `.viewer3d-shot` shows it whole, so a replacement can
-  be any ratio as long as the `width`/`height` attributes in
-  `MarketingSite.tsx` are updated to match.
+  (v0.1.32), no attribution needed. A custom design, "Custom P-Style Tilted
+  Bass" (34 in scale, contoured edge, one split-coil pickup, two controls, an
+  output jack), opened as a shared design in the Koli scene. Supplied by the
+  maintainer as a 1600x1143 WebP (December 2026) and used as delivered,
+  replacing the earlier capture of the unedited P-Style Bass blueprint. The
+  viewer's own chrome stays in the shot on purpose; `.viewer3d-shot` shows it
+  whole, so a replacement can be any ratio as long as the `width`/`height`
+  attributes in `MarketingSite.tsx` are updated to match.
 
 - `s-style-front-3d.webp` - our own capture of the pinned 3D viewer
   (v0.1.32), the same custom S-style from the viewer's **Front** camera in the

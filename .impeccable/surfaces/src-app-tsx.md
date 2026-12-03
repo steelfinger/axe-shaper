@@ -9,7 +9,7 @@ Scope: Public marketing home at `/`, dedicated iPad showcase at `/ipad`, support
 
 Audience/job/action: Electric guitar and bass players, dreamers, and curious tinkerers who want to imagine and design a custom instrument and see it look real in 3D without needing a woodworking shop. Secondary audience: hobbyist luthiers who also want a 1:1 printable plan. They should feel the joy of inventing a guitar that does not exist yet, see real 3D output, understand that real underlying geometry is why imagined guitars look authentic (and buildable), then try the free web editor or buy Axe Shaper for iPad.
 
-Proof/content: Real Axe Shaper output only: the flame-maple custom S-style in the Space scene (hero), the same S-style from the viewer's Front camera aligned to its own plan (`PlanReveal`), the real P-style bass Koli viewer capture, the shipping iPad screenshot, and the downloadable `.axe.svg`. The live pinned viewer itself, loaded with that S-style, behind "Spin it in 3D". No stock photography.
+Proof/content: Real Axe Shaper output only: the flame-maple custom S-style in the Space scene (hero), the same S-style from the viewer's Front camera aligned to its own plan (`PlanReveal`), the custom P-style bass ("Custom P-Style Tilted Bass") Koli viewer capture, the shipping iPad screenshot, and the downloadable `.axe.svg`. The live pinned viewer itself, loaded with that S-style, behind "Spin it in 3D". No stock photography.
 
 ## Direction contract
 
