@@ -79,4 +79,4 @@ Built with **React 18**, **TypeScript**, **Konva.js**, **Lucide Icons**, and a s
 
 ## 📄 License
 
-MIT License © 2026 Axe Shaper Contributors
+MIT License © 2026 Tero Aarnio. See [LICENSE](LICENSE).
